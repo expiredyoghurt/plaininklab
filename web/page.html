@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Plain Ink Lab - PSLE Composition Coach</title>
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("psle_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+/*FONTS*/
+:root{--bg:#fbf7ef;--card:#fff;--card2:#fbfaf5;--surface2:#f6f3ea;--ink:#23272f;--ink2:#344054;--muted:#5f6878;--muted2:#6b7385;--on:#fff;
+--line:#e8e1d2;--line2:#e3dcc6;--line3:#cfc6b0;--track:#efe9da;--focus:#f59f00;
+--brand:#3b5bdb;--brand-d:#2f49b3;--soft:#eef2ff;--info-line:#d7defc;--teal:#0a7f5f;--amber:#a35f00;--red:#c92a2a;
+--b5:#237a35;--b4:#0b7285;--b3:#a35f00;--b2:#c2410c;--b1:#c92a2a;
+--ok-bg:#ebfbee;--ok-line:#b2f2bb;--warn-bg:#fff9db;--warn-b:#f59f00;--warn-t:#9a4a08;--info-bg:#e7f5ff;--info-t:#1565b0;--err-bg:#fff5f5;
+--purple:#7048a8;--purple-bg:#faf7ff;--purple-line:#d0bfff;--purple-b:#9775fa;--chip:#f1f3f5;--chip2:#e3e7ea;
+--lv1-t:#8a4b12;--lv1-b:#cd7f32;--lv1-bg:#fbf1e6;--lv2-b:#9aa4b2;--lv2-bg:#f1f3f6;--lv3-t:#7a5600;--lv3-b:#e0a800;--lv3-bg:#fff6d6;
+--shadow:0 1px 2px rgba(35,39,47,.06),0 4px 14px rgba(35,39,47,.06);color-scheme:light;--r:14px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14171f;--card:#1d222c;--card2:#212733;--surface2:#262d3a;--ink:#e8eaf0;--ink2:#c3c9d6;--muted:#a3acbd;--muted2:#8b95a9;--on:#0d1220;
+--line:#323a4a;--line2:#3a4356;--line3:#4a5468;--track:#2c3444;--focus:#ffc34d;
+--brand:#7d93ff;--brand-d:#a9b9ff;--soft:#232b4a;--info-line:#34407a;--teal:#2fc79a;--amber:#f0a93a;--red:#ff7b7b;
+--b5:#4cc26a;--b4:#38b2c8;--b3:#f0a93a;--b2:#ff8a4c;--b1:#ff7b7b;
+--ok-bg:#13261f;--ok-line:#1f5a45;--warn-bg:#2b2412;--warn-b:#c99a00;--warn-t:#f2a65a;--info-bg:#15263a;--info-t:#6cb6ff;--err-bg:#2d1719;
+--purple:#b69cff;--purple-bg:#241d36;--purple-line:#4a3a78;--purple-b:#8f6bff;--chip:#2a3140;--chip2:#353e50;
+--lv1-t:#f0b27a;--lv1-b:#cd7f32;--lv1-bg:#2d2318;--lv2-b:#6b7488;--lv2-bg:#262c38;--lv3-t:#f2c94c;--lv3-b:#c99a00;--lv3-bg:#302a12;
+--shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14171f;--card:#1d222c;--card2:#212733;--surface2:#262d3a;--ink:#e8eaf0;--ink2:#c3c9d6;--muted:#a3acbd;--muted2:#8b95a9;--on:#0d1220;
+--line:#323a4a;--line2:#3a4356;--line3:#4a5468;--track:#2c3444;--focus:#ffc34d;
+--brand:#7d93ff;--brand-d:#a9b9ff;--soft:#232b4a;--info-line:#34407a;--teal:#2fc79a;--amber:#f0a93a;--red:#ff7b7b;
+--b5:#4cc26a;--b4:#38b2c8;--b3:#f0a93a;--b2:#ff8a4c;--b1:#ff7b7b;
+--ok-bg:#13261f;--ok-line:#1f5a45;--warn-bg:#2b2412;--warn-b:#c99a00;--warn-t:#f2a65a;--info-bg:#15263a;--info-t:#6cb6ff;--err-bg:#2d1719;
+--purple:#b69cff;--purple-bg:#241d36;--purple-line:#4a3a78;--purple-b:#8f6bff;--chip:#2a3140;--chip2:#353e50;
+--lv1-t:#f0b27a;--lv1-b:#cd7f32;--lv1-bg:#2d2318;--lv2-b:#6b7488;--lv2-bg:#262c38;--lv3-t:#f2c94c;--lv3-b:#c99a00;--lv3-bg:#302a12;
+--shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.2;margin:0 0 .4em}
+h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.1rem}
+p{margin:.4em 0 .8em}
+a{color:var(--brand)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:14px 16px 90px}
+header.top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header.top .logo{font-family:"Baloo 2",sans-serif;font-weight:700;font-size:1.2rem;color:var(--brand);cursor:pointer;background:none;border:0;padding:0}
+header.top .sp{flex:1}
+.themebtn{cursor:pointer;min-height:34px}@media(max-width:480px){.thn{display:none}}@media(max-width:899px){.lgx{display:none}}.logo{white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 12px;background:var(--soft);color:var(--brand-d);font-weight:700;font-size:.9rem;border:1px solid var(--info-line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin:0 0 14px}
+.card.tight{padding:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--brand);background:var(--brand);color:var(--on);font-weight:800;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--brand-d);border-color:var(--brand-d)}
+.btn.ghost{background:var(--card);color:var(--brand-d)}
+.btn.ghost:hover{background:var(--soft)}
+.btn.danger{background:var(--card);color:var(--red);border-color:var(--red)}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:.9rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:120px;resize:vertical}
+.hint{color:var(--muted);font-size:.9rem}
+.err{color:var(--red);font-weight:700;margin:8px 0}
+.ok{color:var(--teal);font-weight:700}
+.wrap.wide{max-width:1280px}
+.empty{text-align:center;padding:24px 16px}.empty .emo{font-size:2.2rem}.pick{min-height:48px}@media(pointer:coarse){.btn.sm,.chip,.side button,.tabs button{min-height:44px}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.tile .big{font:700 1.6rem 'Baloo 2',sans-serif;color:var(--brand-d)}.ovh{margin:18px 0 8px;font-size:1.1rem}
+.skip{position:absolute;left:-999px;top:8px;background:var(--card);color:var(--brand-d);padding:10px 14px;border-radius:10px;font-weight:800;z-index:99}.skip:focus{left:8px}
+body.present{font-size:1.3rem}body.present .pemail,body.present .noproj{display:none}body.present table{font-size:1.1rem}body.present .wrap.wide{max-width:1600px}body.present .side button{font-size:1.1rem}
+@media print{.side{display:none!important}.console{display:block}.wrap{max-width:none}table{font-size:.8rem}tr{page-break-inside:avoid}}
+.console{display:block}.side{display:none}
+@media(min-width:1024px){.console{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}.console .tabs{display:none}.side{display:flex;flex-direction:column;gap:4px;position:sticky;top:76px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:14px}.side button{text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;font-weight:800;color:var(--muted);cursor:pointer;min-height:40px}.side button:hover{background:var(--bg)}.side button[aria-current=page]{background:var(--soft);color:var(--brand-d);box-shadow:inset 4px 0 0 var(--brand)}.cmain h1{margin-top:0}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;border-bottom:2px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:4px solid transparent;padding:10px 12px;font-weight:800;color:var(--muted);cursor:pointer;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--brand-d);border-bottom-color:var(--brand)}
+.pick{display:block;text-align:left;width:100%;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;margin:0 0 8px}
+.pick[aria-pressed=true]{border-color:var(--brand);background:var(--soft)}
+.pick b{display:block}
+.pic{border:2px dashed var(--line3);border-radius:12px;padding:12px;background:var(--card2)}
+.pic img{max-width:100%;border-radius:8px;display:block;margin-bottom:8px}
+.picrow{display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:12px;align-items:start}
+.picrow.nopic{grid-template-columns:1fr}
+@media(max-width:560px){.picrow{grid-template-columns:1fr}}
+.picbox{border:2px dashed var(--line3);border-radius:10px;background:var(--card2);min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:13px;padding:6px;overflow:hidden}
+.picbox:has(img){border:1px solid var(--line2);background:var(--card)}
+.picbox img{max-width:100%;max-height:210px;border-radius:6px;display:block;margin:0}
+.picblock{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--card)}
+.pic .n{font-family:"Baloo 2";font-weight:700;color:var(--brand-d)}
+.score{display:flex;align-items:baseline;gap:6px;font-family:"Baloo 2";font-weight:700}
+.score .big{font-size:3.6rem;line-height:1;color:var(--brand-d)}
+.score .of{font-size:1.4rem;color:var(--muted)}
+.band{display:inline-block;border-radius:8px;padding:1px 10px;font-weight:800;color:var(--on);font-size:.9rem}
+.band.b5{background:var(--b5)}.band.b4{background:var(--b4)}.band.b3{background:var(--b3)}.band.b2{background:var(--b2)}.band.b1{background:var(--b1)}
+
+/* v1.1 progress + analytics */
+.lvl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.xpbar{height:14px;background:var(--track);border-radius:99px;overflow:hidden;flex:1;min-width:140px}.xpbar i{display:block;height:100%;background:var(--teal)}
+.mtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.mtile{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}.mtile p{margin:.3em 0;font-size:.92rem}
+.lv{display:inline-block;border-radius:8px;padding:1px 9px;font-weight:800;font-size:.8rem;border:2px solid}.lv0{color:var(--muted);border-color:var(--line3)}.lv1{color:var(--lv1-t);border-color:var(--lv1-b);background:var(--lv1-bg)}.lv2{color:var(--ink2);border-color:var(--lv2-b);background:var(--lv2-bg)}.lv3{color:var(--lv3-t);border-color:var(--lv3-b);background:var(--lv3-bg)}
+.gbdgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.gbdg{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card)}.gbdg.off{background:var(--surface2);color:var(--muted)}.gbdg b{display:block}
+.gain{border-left:5px solid var(--teal);background:var(--ok-bg);border-radius:8px;padding:10px 14px;margin:8px 0}
+.stk{display:flex;gap:2px;align-items:center;height:12px;border-radius:99px;overflow:hidden;background:var(--track);min-width:90px}.stk i{display:block;height:100%}.stk .s{background:var(--b5)}.stk .d{background:var(--amber)}.stk .n{background:var(--b2)}
+.mini-map{flex:0 0 64px;width:64px;height:64px;min-width:64px;background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:10px;display:inline-block;vertical-align:middle}.mini-map:hover{background:var(--soft)}.pname{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--brand);cursor:pointer;text-align:left;text-decoration:underline}.nm{display:flex;gap:10px;align-items:center}.smap{display:block;margin:0 auto;max-width:100%;height:auto}.mini-map .smap{width:64px;height:64px}.smap-key{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:.85rem;color:var(--muted)}.an-flag{display:inline-block;border-radius:8px;padding:0 8px;font-size:.78rem;font-weight:800;border:1px solid var(--line);background:var(--warn-bg);margin-right:4px}
+.bar{height:12px;background:var(--track);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.area{display:grid;grid-template-columns:minmax(120px,230px) 1fr auto;gap:10px;align-items:center;margin:8px 0}
+@media(max-width:560px){.area{grid-template-columns:1fr auto}.area .bar{grid-column:1/3;order:3}}
+.badge{display:inline-block;border-radius:8px;padding:2px 10px;font-weight:800;font-size:.85rem;border:2px solid}
+.badge.good{color:var(--b5);border-color:var(--b5);background:var(--ok-bg)}
+.badge.mid{color:var(--b3);border-color:var(--b3);background:var(--warn-bg)}
+.badge.bad{color:var(--b1);border-color:var(--b1);background:var(--err-bg)}
+.good-box{border-left:5px solid var(--b5);background:var(--ok-bg);padding:8px 12px;border-radius:8px;margin:6px 0}
+.up-box{border-left:5px solid var(--brand);background:var(--soft);padding:8px 12px;border-radius:8px;margin:6px 0}
+.mat-card{border:2px solid var(--purple-line);background:var(--purple-bg)}
+.mat-lens{display:grid;grid-template-columns:150px auto 1fr;gap:8px 10px;align-items:start;margin:8px 0}
+@media(max-width:560px){.mat-lens{grid-template-columns:1fr}}
+.mat-ex{border-left:5px solid var(--purple-b);background:var(--card);border-radius:8px;padding:8px 12px;margin:8px 0}
+.mat-ex.strength{border-left-color:var(--b5)}
+.essay p{margin:0 0 1em;font-size:1.05rem;line-height:1.8}
+.essay .pn{color:var(--muted);font-size:.75rem;font-weight:800;margin-right:6px;user-select:none}
+mark.m{background:none;color:inherit;cursor:pointer;padding:0 1px;border-radius:3px;border-bottom:3px solid}
+mark.m.l{border-color:var(--warn-t);background:var(--warn-bg)}
+mark.m.c{border-color:var(--info-t);background:var(--info-bg)}
+mark.m.on{outline:3px solid var(--warn-b)}
+mark.m.fixed{opacity:.55;border-bottom-style:dotted}
+.detail{border:2px solid var(--warn-b);background:var(--warn-bg);border-radius:12px;padding:12px;margin:10px 0}
+.orig{background:var(--warn-bg);border-radius:6px;padding:1px 6px}
+.newt{background:var(--ok-bg);border-radius:6px;padding:1px 6px}
+.tag{display:inline-block;border-radius:6px;padding:0 8px;font-size:.78rem;font-weight:800;background:var(--chip2);color:var(--ink2);margin-right:4px}
+.steps{list-style:none;padding:0;margin:14px 0}
+.steps li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;margin:6px 0;background:var(--card);border:2px solid var(--line)}
+.steps li.now{border-color:var(--brand);background:var(--soft)}
+.steps li.done{border-color:var(--ok-line);background:var(--ok-bg)}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--chip2);font-weight:800;flex:none}
+.now .dot{background:var(--brand);color:var(--on)}.done .dot{background:var(--b5);color:var(--on)}
+.spin{width:18px;height:18px;border:3px solid var(--info-line);border-top-color:var(--brand);border-radius:50%;animation:sp 1s linear infinite;display:inline-block;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tablewrap{overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--on);padding:10px 18px;border-radius:12px;z-index:50;max-width:90vw}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap}
+.thumb{width:110px;text-align:center;font-size:.8rem}
+.thumb img{width:110px;height:140px;object-fit:cover;border-radius:8px;border:2px solid var(--line);display:block}
+.vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.vocab div{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+footer.foot{color:var(--muted);font-size:.82rem;text-align:center;padding:20px 16px}
+.md p{margin:.3em 0 .6em}.md ul{margin:.3em 0 .8em;padding-left:1.2em}.md h3{margin-top:1em}.md code{background:var(--chip);border-radius:4px;padding:0 4px}.md hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+@media(max-width:480px){header.top{padding:8px 10px;gap:6px;flex-wrap:wrap}header.top .logo{font-size:1.02rem}header.top .btn.sm{min-height:34px;padding:2px 10px;font-size:.82rem}.chip{font-size:.82rem;padding:2px 9px}.wrap{padding:12px 12px 90px}}
+.hide{display:none!important}
+.sec{display:none}.sec.on{display:block}
+details.fb{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;background:var(--card)}
+details.fb summary{cursor:pointer;font-weight:800}
+@media print{header.top,.tabs,.noprint,footer.foot,.toast{display:none!important}.sec{display:block!important;page-break-inside:avoid}body{background:var(--card)}.card{box-shadow:none}details.fb{border:0}details.fb>*{display:block}}
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to main content</a>
+<header class="top" id="top"></header>
+<main class="wrap" id="app" tabindex="-1" aria-live="polite"></main>
+<footer class="foot">AI-estimated marks based on the published PSLE Continuous Writing marking guide. This is practice feedback, not an official MOE mark.<br>Handwritten photos are deleted automatically 24 hours after upload.</footer>
+<div id="toast" class="toast hide" role="status"></div>
+
+<script>
+"use strict";
+/* ============ state + helpers ============ */
+var S = { session: null, me: null, cfg: { signupBonus: 1, handwriting: false }, view: "auth", authTab: "in", topics: [], subs: [], sub: null, imgs: null, tab: "overview", w: null, admin: { tab: "overview" }, driving: null, work: null, fixed: {}, filter: "all", sel: null, showTech: true, compare: false };
+var AREAS = [["topic_relevance", "Topic & Relevance"], ["interest_development", "Interest & Development"], ["accuracy_of_language", "Accuracy of Language"], ["vocabulary_sentence_structures", "Vocabulary & Sentence Structures"], ["organisation", "Organisation"]];
+var app = document.getElementById("app");
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function words(t) { var m = String(t || "").trim().match(/\S+/g); return m ? m.length : 0; }
+function toast(msg) { var t = document.getElementById("toast"); t.textContent = msg; t.classList.remove("hide"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add("hide"); }, 3500); }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+function fmtDate(ms) { try { return new Date(ms).toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; } }
+function bandChip(b) { return '<span class="band b' + b + '">Band ' + b + '</span>'; }
+// Tiny, safe markdown for pasted AI marking: everything is escaped FIRST, then headings, bullets, bold and italics are added.
+function mdLite(t) {
+  var out = [], inList = false;
+  function inline(x) { return esc(x).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>").replace(/`([^`]+)`/g, "<code>$1</code>"); }
+  String(t || "").replace(/\r/g, "").split("\n").forEach(function (raw) {
+    var l = raw.trim(), li = /^[-*\u2022]\s+(.*)$/.exec(l) || /^\d+[.)]\s+(.*)$/.exec(l);
+    if (li) { if (!inList) { out.push("<ul>"); inList = true; } out.push("<li>" + inline(li[1]) + "</li>"); return; }
+    if (inList) { out.push("</ul>"); inList = false; }
+    if (!l) return;
+    if (/^-{3,}$/.test(l)) { out.push("<hr>"); return; }
+    var hd = /^#{1,6}\s+(.*)$/.exec(l); if (hd) { out.push("<h3>" + inline(hd[1]) + "</h3>"); return; }
+    out.push("<p>" + inline(l) + "</p>");
+  });
+  if (inList) out.push("</ul>");
+  return out.join("");
+}
+async function copyOut(text, okMsg) {
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); toast(okMsg); return true; } } catch (e) { /* try the next way */ }
+  try { var ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); var ok = document.execCommand("copy"); document.body.removeChild(ta); if (ok) { toast(okMsg); return true; } } catch (e) { /* fall back to the box */ }
+  S.admin.copyText = text; render(true); toast("Couldn’t copy automatically. Select all in the box and copy it.");
+  return false;
+}
+function extBlock(e) {
+  var chips = (e.total != null ? '<span class="chip">' + e.total + ' / 36</span> ' : '') + (e.content != null ? '<span class="chip">Content ' + e.content + ' / 18</span> ' : '') + (e.language != null ? '<span class="chip">Language &amp; Organisation ' + e.language + ' / 18</span>' : '');
+  return '<p class="hint">Added by your teacher. Marked by: <b>' + esc(e.source || "External AI") + '</b>.</p>' + (chips ? '<p>' + chips + '</p>' : '') + '<div class="md">' + mdLite(e.text) + '</div>';
+}
+
+async function api(path, o) {
+  o = o || {};
+  var headers = {};
+  if (S.session) headers.authorization = "Bearer " + S.session.token;
+  var body;
+  if (o.raw !== undefined) { headers["content-type"] = o.mime || "application/octet-stream"; body = o.raw; }
+  else if (o.body !== undefined) { headers["content-type"] = "application/json"; body = JSON.stringify(o.body); }
+  var res;
+  try { res = await fetch(path, { method: o.method || "GET", headers: headers, body: body }); }
+  catch (e) { return { ok: false, status: 0, data: { error: "You seem to be offline. Please check your connection and try again." } }; }
+  var data = null;
+  try { data = await res.json(); } catch (e) { data = {}; }
+  if (res.status === 401 && S.session && !o.quiet) { signOutLocal(); toast("Please sign in again."); }
+  return { ok: res.ok, status: res.status, data: data || {} };
+}
+function signOutLocal() { S.session = null; S.me = null; S.driving = null; store("psle_session", null); S.view = "auth"; render(); }
+
+/* ============ layout ============ */
+/* ---- colour theme: Auto (follows the device), Light or Dark; remembered on this device ---- */
+function themeNow() { var t = document.documentElement.getAttribute("data-theme"); return t === "light" || t === "dark" ? t : "auto"; }
+function themeBtn() { var t = themeNow(), icon = { auto: "🌓", light: "☀️", dark: "🌙" }[t], name = { auto: "Auto", light: "Light", dark: "Dark" }[t]; return '<button class="chip themebtn" data-act="theme" aria-label="Colour theme: ' + name + '. Tap to change." title="Colour theme: ' + name + '">' + icon + '<span class="thn"> ' + name + '</span></button>'; }
+function renderTop() {
+  var el = document.getElementById("top");
+  var h = '<button class="logo" data-act="home" aria-label="Home">✏️ Plain Ink Lab<span class="lgx"> - PSLE Composition Coach</span></button><span class="sp"></span>';
+  if (S.session && S.session.role === "user" && S.me) h += '<button class="chip" data-act="credits" aria-label="Credits: ' + S.me.credits + '">⭐ ' + S.me.credits + ' credit' + (S.me.credits === 1 ? "" : "s") + '</button><button class="btn ghost sm" data-act="account">Account</button>';
+  if (S.session && S.session.role === "user" && S.prog) h = h.replace('<button class="btn ghost sm" data-act="account">', '<button class="chip" data-act="progress" aria-label="My progress, level ' + S.prog.xp.level + '">🏅 Lv ' + S.prog.xp.level + '</button><button class="btn ghost sm" data-act="account">');
+  h += themeBtn();
+  if (S.session) h += '<button class="btn ghost sm" data-act="logout">Sign out</button>';
+  el.innerHTML = h;
+}
+function render(keepScroll) {
+  renderTop();
+  var v = S.view;
+  if (!S.session) v = "auth";
+  var fn = { auth: vAuth, extonly: vExt, home: vHome, wizard: vWizard, work: vWork, review: vReview, result: vResult, credits: vCredits, account: vAccount, admin: vAdmin, progress: vProgress, redraft: vRedraft }[v] || vHome;
+  app.classList.toggle("wide", v === "admin");
+  app.innerHTML = fn();
+  if (v === "result") paintEssay();
+  loadTopicImages();
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+function go(view) { S.view = view; render(); }
+
+/* ============ sign in / sign up ============ */
+function vAuth() {
+  var t = S.authTab;
+  var h = '<div class="card"><h1>Welcome 👋</h1><p>Get friendly, examiner-style feedback on a Primary 5–6 composition: a mark out of 36, what you did well, how to climb to the next band, and a model essay.</p>';
+  if (t !== "admin") h += '<div class="tabs" role="tablist"><button role="tab" aria-selected="' + (t === "in") + '" data-act="authtab" data-v="in">Sign in</button><button role="tab" aria-selected="' + (t === "up") + '" data-act="authtab" data-v="up">Create account</button></div>';
+  if (t === "in") {
+    h += '<label for="li-email">Email</label><input id="li-email" type="email" autocomplete="username"><label for="li-pw">Password</label><input id="li-pw" type="password" autocomplete="current-password"><div id="auth-err" class="err hide"></div><p><button class="btn" data-act="login">Sign in</button></p>';
+  } else if (t === "up") {
+    h += '<p class="hint">' + (S.cfg.signupBonus > 0 ? 'Your first ' + (S.cfg.signupBonus === 1 ? 'composition is' : S.cfg.signupBonus + ' compositions are') + ' free.' : '') + ' A parent or guardian should create the account for younger pupils.</p>';
+    h += '<label for="su-name">Name to show</label><input id="su-name" type="text" maxlength="40" autocomplete="nickname"><label for="su-email">Email</label><input id="su-email" type="email" autocomplete="email"><label for="su-pw">Password (at least 8 characters)</label><input id="su-pw" type="password" autocomplete="new-password"><label for="su-role">I am a…</label><select id="su-role"><option value="parent">Parent / guardian</option><option value="student">Student</option></select>';
+    h += '<label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-top:14px"><input id="su-consent" type="checkbox" style="margin-top:5px;width:20px;height:20px"><span>I am an adult (or a parent/guardian is helping me) and I agree that compositions I submit are sent to AI services to be read and marked. Handwritten photos are deleted automatically after 24 hours, and I can delete my compositions or my whole account at any time.</span></label><div id="auth-err" class="err hide"></div><p><button class="btn" data-act="signup">Create my account</button></p>';
+  } else {
+    h += '<h3>Teacher sign-in</h3><label for="ad-user">Username</label><input id="ad-user" type="text" autocomplete="username"><label for="ad-pw">Password</label><input id="ad-pw" type="password" autocomplete="current-password"><div id="auth-err" class="err hide"></div><p><button class="btn" data-act="adminlogin">Sign in</button> <button class="btn ghost" data-act="authtab" data-v="in">Back</button></p>';
+  }
+  h += '</div>';
+  if (t !== "admin") h += '<p style="text-align:center"><button class="btn ghost sm" data-act="authtab" data-v="admin">Teacher sign-in</button></p>';
+  return h;
+}
+function authError(m) { var e = document.getElementById("auth-err"); if (e) { e.textContent = m; e.classList.remove("hide"); } }
+async function afterAuth(d, role) {
+  S.session = { token: d.token, role: role, name: d.name };
+  store("psle_session", JSON.stringify(S.session));
+  if (role === "admin") { S.admin = { tab: "overview" }; S.view = "admin"; render(); loadAdmin(); return; }
+  await refreshMe();
+  S.view = "home"; render(); loadHome();
+}
+async function refreshMe() {
+  var r = await api("/api/me", { quiet: true });
+  if (r.ok) S.me = r.data;
+  return r.ok;
+}
+async function loadHome() {
+  var r = await api("/api/submissions");
+  if (r.ok) { S.subs = r.data.submissions; if (S.view === "home") render(true); }
+  loadProgress();
+}
+
+/* ============ home ============ */
+function statusText(st) { return { uploaded: "Not sent yet", queued: "Waiting…", ocr: "Reading handwriting…", needs_review: "Please check the text", grading: "Being marked…", modelling: "Writing model essay…", complete: "Marked", failed: "Couldn’t be marked (credit returned)" }[st] || st; }
+function vHome() {
+  var h = '<div class="card"><h1>Hi ' + esc(S.session.name) + '!</h1><p>Ready to write? Pick a topic, add your composition (typed or a photo of your handwriting), and get your marks and feedback in a couple of minutes.</p>';
+  h += '<button class="btn" data-act="new">✏️ Mark a new composition</button></div>';
+  h += progCard();
+  h += '<h2>My compositions</h2>';
+  if (!S.subs.length) h += '<div class="card empty"><div class="emo" aria-hidden="true">📝</div><p><b>Your first composition starts your story.</b></p><p class="hint">Marked compositions will appear here, so you can see how your writing grows.</p></div>';
+  S.subs.forEach(function (s) {
+    h += '<button class="pick" data-act="open" data-id="' + esc(s.id) + '"><b>' + esc(s.topic) + '</b>' + (s.parentId ? ' <span class="chip">Redraft</span>' : '') + ' <span class="hint">' + fmtDate(s.createdAt) + ' · ' + (s.inputType === "handwritten" ? "handwritten" : "typed") + (s.wordCount ? ' · ' + s.wordCount + ' words' : '') + '</span><br>' +
+      (s.total != null ? '<span class="chip">' + s.total + ' / 36</span> ' + (s.contentBand ? bandChip(s.contentBand) + ' ' : '') : '') + (s.total != null && s.status === "complete" ? '' : '<span class="hint">' + esc(statusText(s.status)) + '</span>') + (s.externalMarking ? ' <span class="chip">Teacher’s marking added</span>' : '') + '</button>';
+  });
+  return h;
+}
+
+/* ============ new composition wizard ============ */
+function newWizard() { return { ref: "w" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), step: 1, topicId: null, custom: false, customTopic: "", customPics: ["", "", ""], pictureUsed: null, inputType: "typed", text: "", files: [], busy: false, err: "" }; }
+async function startWizard() {
+  S.w = newWizard();
+  if (!S.topics.length) { var r = await api("/api/topics"); if (r.ok) S.topics = r.data.topics; }
+  go("wizard"); logStep();
+}
+function logStep() { if (S.w && S.w.ref) api("/api/events", { method: "POST", quiet: true, body: { type: "wizard_step", step: S.w.step, ref: S.w.ref } }); }
+function curTopic() { return S.topics.find(function (t) { return t.id === S.w.topicId; }); }
+function stepsBar(n) { var names = ["Topic", "Pictures", "Your writing", "Send"]; return '<ol class="row" style="list-style:none;padding:0;margin:0 0 12px">' + names.map(function (x, i) { return '<li class="chip" style="' + (i + 1 === n ? '' : 'background:var(--chip);color:var(--muted2);border-color:var(--chip2)') + '">' + (i + 1) + '. ' + x + '</li>'; }).join("") + '</ol>'; }
+function vWizard() {
+  var w = S.w, h = '<div class="card">' + stepsBar(w.step);
+  if (w.step === 1) {
+    h += '<h2>Choose a topic</h2>';
+    S.topics.forEach(function (t) { h += '<button class="pick" aria-pressed="' + (w.topicId === t.id && !w.custom) + '" data-act="pickTopic" data-id="' + esc(t.id) + '"><b>' + esc(t.title) + '</b></button>'; });
+    h += '<button class="pick" aria-pressed="' + w.custom + '" data-act="pickCustom"><b>✍️ I have my own topic (from school)</b></button>';
+    if (w.custom) h += '<label for="w-custom">Your topic / theme</label><input id="w-custom" type="text" maxlength="140" value="' + esc(w.customTopic) + '" placeholder="e.g. Being Honest">';
+  } else if (w.step === 2) {
+    var t = curTopic();
+    h += '<h2>' + (w.custom ? 'Describe your pictures (optional)' : 'The pictures') + '</h2><p class="hint">In the PSLE you must use at least one picture. The examiner checks how well you used yours.</p>';
+    if (!w.custom && t) {
+      t.pictures.forEach(function (p, i) {
+        var has = !!(p.image || p.imageUrl);
+        h += '<div class="pic" style="margin-bottom:10px"><div class="n">Picture ' + (i + 1) + '</div><div class="picrow' + (has ? '' : ' nopic') + '">' + (has ? '<div class="picbox">' + (p.image ? '<img data-timg="' + esc(p.image) + '" alt="Picture ' + (i + 1) + '">' : '<img src="' + esc(p.imageUrl) + '" alt="Picture ' + (i + 1) + '">') + '</div>' : '') + '<div>' + esc(p.description) + '</div></div></div>';
+      });
+      h += '<label for="w-pic">Which picture did you use?</label><select id="w-pic"><option value="">I’m not sure / let the examiner decide</option>' + t.pictures.map(function (p, i) { return '<option value="' + (i + 1) + '"' + (w.pictureUsed === i + 1 ? " selected" : "") + '>Picture ' + (i + 1) + '</option>'; }).join("") + '</select>';
+    } else {
+      h += '<p class="hint">Type what each picture showed so the examiner can check your story against it. You can skip this.</p>';
+      for (var i = 0; i < 3; i++) h += '<label for="w-cp' + i + '">Picture ' + (i + 1) + '</label><textarea id="w-cp' + i + '" style="min-height:60px" maxlength="400">' + esc(w.customPics[i]) + '</textarea>';
+      h += '<label for="w-pic">Which picture did you use?</label><select id="w-pic"><option value="">Not sure</option><option value="1">Picture 1</option><option value="2">Picture 2</option><option value="3">Picture 3</option></select>';
+    }
+  } else if (w.step === 3) {
+    h += '<h2>Your composition</h2><div class="row" role="group" aria-label="How are you adding it?"><button class="btn ' + (w.inputType === "typed" ? "" : "ghost") + '" data-act="itype" data-v="typed">⌨️ Type it</button><button class="btn ' + (w.inputType === "handwritten" ? "" : "ghost") + '" data-act="itype" data-v="handwritten"' + (S.me.handwriting ? "" : " disabled") + '>📷 Photo of my handwriting</button></div>';
+    if (!S.me.handwriting) h += '<p class="hint">Photo upload isn’t switched on yet, so please type your composition for now.</p>';
+    if (w.inputType === "typed") {
+      h += '<label for="w-text">Type or paste your composition</label><textarea id="w-text" style="min-height:300px" data-live="count">' + esc(w.text) + '</textarea><div class="hint" id="w-count">' + words(w.text) + ' words · aim for 150–400 words, as in the real paper. Press Enter twice between paragraphs.</div>';
+    } else {
+      h += '<p class="hint">Take a clear, well-lit photo of each page of your foolscap (up to 4 pages, in order). We read it with AI and show you the text so you can check it. We keep the photos for 24 hours only.</p>';
+      h += '<input id="w-files" type="file" accept="image/*,application/pdf" multiple style="display:none" data-act-change="addfiles"><button class="btn ghost" data-act="pickfiles">➕ Add photo(s)</button>';
+      if (w.files.length) {
+        h += '<div class="thumbs" style="margin-top:12px">' + w.files.map(function (f, i) {
+          return '<div class="thumb">' + (f.url ? '<img src="' + esc(f.url) + '" alt="Page ' + (i + 1) + '">' : '<div style="height:140px;display:grid;place-items:center;border:2px solid var(--line);border-radius:8px">PDF</div>') + 'Page ' + (i + 1) + '<br><button class="btn ghost sm" data-act="fup" data-i="' + i + '" aria-label="Move page ' + (i + 1) + ' earlier">←</button> <button class="btn ghost sm" data-act="fdel" data-i="' + i + '" aria-label="Remove page ' + (i + 1) + '">✕</button></div>';
+        }).join("") + '</div>';
+      }
+    }
+  } else {
+    var t2 = curTopic();
+    h += '<h2>Ready to send?</h2><p><b>Topic:</b> ' + esc(w.custom ? w.customTopic : t2 && t2.title) + '<br><b>Picture used:</b> ' + (w.pictureUsed ? "Picture " + w.pictureUsed : "not stated") + '<br><b>Your writing:</b> ' + (w.inputType === "typed" ? words(w.text) + " words, typed" : w.files.length + " photo page" + (w.files.length === 1 ? "" : "s")) + '</p>';
+    h += '<p class="chip">⭐ This uses 1 credit (you have ' + S.me.credits + ')</p>';
+    if (S.me.credits < 1) h += '<p class="err">You need a credit first. Please ask your teacher to add one. <button class="btn sm" data-act="credits">More info</button></p>';
+  }
+  h += '<div id="w-err" class="err ' + (w.err ? "" : "hide") + '">' + esc(w.err) + '</div>';
+  h += '<div class="row" style="margin-top:14px">' + (w.step > 1 ? '<button class="btn ghost" data-act="wback">← Back</button>' : '<button class="btn ghost" data-act="home">Cancel</button>') + '<span style="flex:1"></span>' +
+    (w.step < 4 ? '<button class="btn" data-act="wnext">Next →</button>' : '<button class="btn" data-act="wsend"' + (w.busy || S.me.credits < 1 ? " disabled" : "") + '>' + (w.busy ? '<span class="spin"></span> Sending…' : '🚀 Send for marking') + '</button>') + '</div></div>';
+  return h;
+}
+function wErr(m) { S.w.err = m; var e = document.getElementById("w-err"); if (e) { e.textContent = m; e.classList.toggle("hide", !m); } }
+function readStep() {
+  var w = S.w, g = function (id) { return document.getElementById(id); };
+  if (w.step === 1 && w.custom && g("w-custom")) w.customTopic = g("w-custom").value.trim();
+  if (w.step === 2) { if (g("w-pic")) w.pictureUsed = g("w-pic").value ? Number(g("w-pic").value) : null; if (w.custom) for (var i = 0; i < 3; i++) if (g("w-cp" + i)) w.customPics[i] = g("w-cp" + i).value.trim(); }
+  if (w.step === 3 && g("w-text")) w.text = g("w-text").value;
+}
+async function shrink(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || typeof createImageBitmap !== "function") return file;
+  try {
+    var bmp = await createImageBitmap(file), sc = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+    var c = document.createElement("canvas"); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    var blob = await new Promise(function (r) { c.toBlob(r, "image/jpeg", 0.85); });
+    return blob && blob.size < file.size ? blob : file;
+  } catch (e) { return file; }
+}
+async function sendComposition() {
+  var w = S.w; if (w.busy) return;
+  w.busy = true; w.err = ""; render(true);
+  var body = { inputType: w.inputType, pictureUsed: w.pictureUsed };
+  if (w.custom) { body.customTopic = w.customTopic; body.customPictures = w.customPics.filter(Boolean); } else body.topicId = w.topicId;
+  if (w.inputType === "typed") body.text = w.text; else body.pages = w.files.length;
+  var c = await api("/api/submissions", { method: "POST", body: body });
+  if (!c.ok) { w.busy = false; w.err = c.data.error || "Something went wrong."; render(true); return; }
+  var id = c.data.id;
+  if (w.inputType === "handwritten") {
+    for (var i = 0; i < w.files.length; i++) {
+      var f = w.files[i], blob = await shrink(f.file);
+      var u = await api("/api/submissions/" + id + "/images/" + (i + 1), { method: "PUT", raw: blob, mime: blob.type || f.file.type });
+      if (!u.ok) { await api("/api/submissions/" + id, { method: "DELETE" }); w.busy = false; w.err = u.data.error || "A photo could not be uploaded."; render(true); return; }
+    }
+  }
+  var s = await api("/api/submissions/" + id + "/start", { method: "POST" });
+  if (!s.ok) { w.busy = false; w.err = s.data.error || "Could not start marking."; render(true); return; }
+  w.busy = false;
+  await refreshMe();
+  beginWork(id, w.inputType === "handwritten");
+}
+
+/* ============ marking progress ============ */
+function beginWork(id, hw) { S.work = { id: id, hw: hw, status: "queued", note: "" }; S.sub = null; S.view = "work"; render(); drive(id); }
+function vWork() {
+  var k = S.work, st = k.status, order = (k.hw ? ["ocr"] : []).concat(["grading", "modelling"]);
+  var labels = { ocr: "Reading your handwriting", grading: "Marking your composition", modelling: "Writing your model essay" };
+  var idx = order.indexOf(st === "queued" ? order[0] : st);
+  var h = '<div class="card"><h1>Marking in progress…</h1><p>This usually takes one to two minutes. You can keep this page open. If you close it, we’ll finish in the background and your result will be in <b>My compositions</b>.</p><ol class="steps">';
+  order.forEach(function (key, i) {
+    var cls = i < idx ? "done" : i === idx ? "now" : "";
+    h += '<li class="' + cls + '"><span class="dot">' + (i < idx ? "✓" : i + 1) + '</span><span>' + labels[key] + (i === idx ? ' <span class="spin"></span>' : '') + '</span></li>';
+  });
+  h += '</ol>' + (k.note ? '<p class="hint">' + esc(k.note) + '</p>' : '') + '<button class="btn ghost" data-act="home">Back to my compositions</button></div>';
+  return h;
+}
+async function loadSub(id) {
+  var r = await api("/api/submissions/" + id);
+  if (r.ok) { S.sub = r.data.submission; S.imgs = r.data.imagesAvailable; }
+  return r.ok;
+}
+async function drive(id) {
+  S.driving = id;
+  var misses = 0, shown = false;
+  while (S.driving === id) {
+    var r = await api("/api/submissions/" + id + "/advance", { method: "POST", quiet: true });
+    if (S.driving !== id) return;
+    if (!r.ok) { misses++; if (misses > 4) { if (S.work) S.work.note = "We lost the connection. Don’t worry: marking continues in the background. Check My compositions in a minute."; if (S.view === "work") render(true); return; } await sleep(3000); continue; }
+    misses = 0;
+    var st = r.data.status;
+    if (S.work && S.work.id === id) { S.work.status = st; S.work.note = r.data.retry ? "The marking assistant is busy, so we’re trying again…" : ""; }
+    if (st === "failed") { S.driving = null; await refreshMe(); if (S.view === "work") { S.view = "home"; render(); loadHome(); } toast("Sorry, we couldn’t mark that composition. Your credit has been returned."); return; }
+    if (st === "needs_review") { S.driving = null; await openSub(id); return; }
+    if ((st === "modelling" || st === "complete") && !shown) { shown = true; await loadSub(id); S.tab = "overview"; S.fixed = {}; S.sel = null; if (S.view === "work") { S.view = "result"; render(); } }
+    if (st === "complete") { S.driving = null; await loadSub(id); if (S.view === "result" && S.sub && S.sub.id === id) render(true); loadProgress(); return; }
+    if (r.data.busy || r.data.retry) await sleep(4000); else if (st === "modelling" && shown) await sleep(300);
+    if (S.view === "work") render(true);
+  }
+}
+async function openSub(id) {
+  var ok = await loadSub(id);
+  if (!ok) { toast("That composition couldn’t be opened."); return; }
+  var s = S.sub;
+  S.fixed = {}; S.sel = null; S.tab = "overview"; S.filter = "all"; S.compare = false;
+  if (s.status === "needs_review") { go("review"); return; }
+  if (s.status === "failed" && s.externalMarking && !s.result) { go("extonly"); return; }
+  if (s.result) { go("result"); loadProgress(); if (s.status === "modelling") { S.work = { id: id, status: "modelling" }; drive(id); } return; }
+  if (["queued", "ocr", "grading", "modelling"].indexOf(s.status) >= 0) { beginWork(id, s.inputType === "handwritten"); return; }
+  if (s.status === "uploaded") { toast("That one was never sent. It will be tidied away automatically."); return; }
+  toast(s.status === "failed" ? "That composition couldn’t be marked, and your credit was returned." : "Not ready yet.");
+}
+
+
+/* ============ v1.1: progress, redraft, habit ============ */
+var LENS_NAMES = { language_restraint: "Language restraint", plot_control: "Plot control", realism: "Realism", finesse: "Finesse" };
+function lvChip(n, name) { return '<span class="lv lv' + n + '">' + esc(name) + '</span>'; }
+function xpBar(x) { return '<div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + x.span + '" aria-valuenow="' + x.into + '" aria-label="XP towards the next level"><i style="width:' + Math.min(100, Math.round(x.into / x.span * 100)) + '%"></i></div>'; }
+async function loadProgress() {
+  if (!S.session || S.session.role !== "user") return;
+  var r = await api("/api/progress", { quiet: true });
+  if (r.ok) { S.prog = r.data; if (S.view === "home" || S.view === "progress" || S.view === "result") render(true); else renderTop(); }
+}
+function progCard() {
+  var p = S.prog; if (!p) return "";
+  var x = p.xp, h = '<div class="card"><div class="lvl"><div><b>Level ' + x.level + ' · ' + esc(x.name) + '</b><div class="hint">' + x.xp + ' XP · ' + (x.next - x.xp) + ' to level ' + (x.level + 1) + '</div></div>' + xpBar(x) + '<button class="btn ghost sm" data-act="progress">My progress</button></div>';
+  if (!p.streak.hidden && p.streak.count > 0) h += '<p class="hint" style="margin-bottom:0">🔥 ' + p.streak.count + '-week writing streak' + (p.streak.atRisk ? ' · write something this week to keep it going' : '') + '</p>';
+  return h + '</div>';
+}
+function weakestLens(g) {
+  var order = ["Needs Work", "Developing", "Strong"], best = null;
+  Object.keys(LENS_NAMES).forEach(function (k) { var l = g.maturity && g.maturity.lenses[k]; if (l && (best === null || order.indexOf(l.rating) < order.indexOf(g.maturity.lenses[best].rating))) best = k; });
+  return best;
+}
+function gainHtml(s) {
+  var p = S.prog, g = p && p.lastGain; if (!g || g.submissionId !== s.id) return "";
+  var parts = [];
+  parts.push('<b>+' + g.xp + ' XP</b>' + (g.redraft ? ' for your redraft' : g.capped ? ' (you have already earned XP for 2 pieces today)' : ' for finishing a composition'));
+  if (g.fixed) parts.push(g.fixed + ' flagged error' + (g.fixed === 1 ? '' : 's') + ' fixed (+' + g.fixed * 5 + ')');
+  if (g.habit) parts.push('you showed your habit (+25)');
+  var names = (g.newBadges || []).map(function (id) { var b = p.badges.filter(function (x) { return x.id === id; })[0]; return b ? b.name : id; });
+  return '<div class="gain noprint" role="status">🎉 ' + parts.join(' · ') + (names.length ? '<br>🏅 New badge' + (names.length === 1 ? '' : 's') + ': <b>' + names.map(esc).join(', ') + '</b>' : '') + '</div>';
+}
+function nextStepsHtml(s, g) {
+  var h = '<div class="card noprint"><h3>Make it better</h3>';
+  if (S.me && S.me.redraftEnabled === false) h += '';
+  else if (s.redraftsLeft > 0) h += '<p>Read the feedback, fix some things, and send a redraft. You earn bonus XP for every flagged error you fix. <span class="hint">' + (S.me && S.me.redraftCost === 0 ? 'Redrafts are free.' : 'A redraft uses 1 credit.') + '</span></p><p><button class="btn" data-act="redraft">✍️ Redraft this composition</button></p>';
+  else h += '<p class="hint">You have redrafted this composition twice already. Keep your best version, or try a new topic.</p>';
+  if (g.maturity && g.maturity.try_next && S.prog) {
+    var hb = S.prog.habit;
+    if (hb) h += '<div class="up-box"><b>Your habit: ' + esc(LENS_NAMES[hb.lens]) + '</b><br>' + esc(hb.text) + '<br><span class="hint">Show it in your next composition to earn XP and a badge.</span></div>';
+    else {
+      var w = weakestLens(g);
+      h += '<div class="up-box"><b>Habit challenge</b><br>' + esc(g.maturity.try_next) + '<p><label for="h-lens">Practise this in</label> <select id="h-lens" style="width:auto">' + Object.keys(LENS_NAMES).map(function (k) { return '<option value="' + k + '"' + (k === w ? ' selected' : '') + '>' + esc(LENS_NAMES[k]) + '</option>'; }).join("") + '</select> <button class="btn sm" data-act="takehabit">Take this on</button></p></div>';
+    }
+  }
+  return h + '</div>';
+}
+function sparkline(pts) {
+  if (pts.length < 2) return '<p class="hint">Your marks over time will appear here after your second composition.</p>';
+  var W = 300, H = 70, min = 0, max = 36, d = pts.map(function (t, i) { return Math.round(i / (pts.length - 1) * (W - 20) + 10) + "," + Math.round(H - 8 - (t - min) / (max - min) * (H - 16)); });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="Your marks over your last ' + pts.length + ' compositions: ' + pts.join(", ") + '"><polyline fill="none" stroke="var(--brand)" stroke-width="3" points="' + d.join(" ") + '"/>' + d.map(function (c) { var q = c.split(","); return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="4" fill="var(--brand)"/>'; }).join("") + '</svg><p class="hint">Your marks over your last ' + pts.length + ' compositions (out of 36). XP never depends on your marks.</p>';
+}
+
+/* ============ v1.1: skill map (radar of the nine skills) ============ */
+var SKILL_SHORT = [["topic_relevance", "Topic"], ["interest_development", "Interest"], ["accuracy_of_language", "Accuracy"], ["vocabulary_sentence_structures", "Vocabulary"], ["organisation", "Organisation"], ["language_restraint", "Restraint"], ["plot_control", "Plot"], ["realism", "Realism"], ["finesse", "Finesse"]];
+var LEVEL_WORDS = ["Not yet", "Bronze", "Silver", "Gold"];
+// levels: array of 9 numbers (0-3) in SKILL_SHORT order. full = true draws labels and rings; otherwise a small picture.
+function skillMapSvg(levels, full, who) {
+  var n = SKILL_SHORT.length, W = full ? 440 : 64, H = full ? 330 : 64, c = W / 2, cy = H / 2, R = full ? 105 : 26;
+  function pt(i, f) { var a = -Math.PI / 2 + i * 2 * Math.PI / n; return [c + Math.cos(a) * R * f, cy + Math.sin(a) * R * f]; }
+  var svg = '<svg class="smap" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc((who ? who + ": skill map. " : "Skill map. ") + SKILL_SHORT.map(function (k, i) { return k[1] + " " + LEVEL_WORDS[levels[i] || 0]; }).join(", ")) + '">';
+  [1, 2, 3].forEach(function (r) { svg += '<polygon points="' + SKILL_SHORT.map(function (k, i) { return pt(i, r / 3).join(","); }).join(" ") + '" fill="' + (r === 3 ? "var(--card2)" : "none") + '" stroke="var(--line3)" stroke-width="' + (full ? 1 : 0.7) + '"/>'; });
+  SKILL_SHORT.forEach(function (k, i) { var q = pt(i, 1); svg += '<line x1="' + c + '" y1="' + cy + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="var(--line2)" stroke-width="' + (full ? 1 : 0.6) + '"/>'; });
+  var poly = levels.map(function (l, i) { return pt(i, Math.max(0.07, (l || 0) / 3)).join(","); });
+  svg += '<polygon points="' + poly.join(" ") + '" fill="rgba(11,143,107,.28)" stroke="var(--teal)" stroke-width="' + (full ? 2.5 : 1.6) + '" stroke-linejoin="round"/>';
+  if (full) {
+    levels.forEach(function (l, i) { var q = pt(i, Math.max(0.07, (l || 0) / 3)); svg += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="4" fill="var(--teal)"/>'; });
+    [1, 2, 3].forEach(function (r) { svg += '<text x="' + (c + 3) + '" y="' + (cy - R * r / 3 + 11) + '" font-size="9" fill="var(--muted2)">' + LEVEL_WORDS[r] + '</text>'; });
+    SKILL_SHORT.forEach(function (k, i) {
+      var q = pt(i, 1.2), anchor = Math.abs(q[0] - c) < 8 ? "middle" : q[0] > c ? "start" : "end", lens = i >= 5;
+      svg += '<text x="' + q[0] + '" y="' + (q[1] + 4) + '" font-size="12" font-weight="700" text-anchor="' + anchor + '" fill="' + (lens ? "var(--purple)" : "var(--ink2)") + '">' + k[1] + '</text>';
+    });
+  }
+  return svg + '</svg>';
+}
+function skillMapCard(mastery) {
+  var lv = SKILL_SHORT.map(function (k) { var m = mastery.filter(function (x) { return x.key === k[0]; })[0]; return m ? m.level : 0; });
+  return '<div class="card skillmap-card">' + skillMapSvg(lv, true) + '<div class="smap-key"><span>Rings: Bronze, Silver, Gold (outer)</span><span style="color:var(--ink2)"><b>Dark</b> labels: marking areas</span><span style="color:var(--purple)"><b>Purple</b> labels: Maturity &amp; finesse</span></div></div>';
+}
+function vProgress() {
+  var p = S.prog; if (!p) return '<div class="card"><span class="spin"></span> Loading…</div>';
+  var x = p.xp, h = '<div class="noprint"><button class="btn ghost sm" data-act="home">← My compositions</button></div><h1 style="margin-top:10px">My progress</h1>';
+  h += '<div class="card"><div class="lvl"><div><b style="font-size:1.2rem">Level ' + x.level + ' · ' + esc(x.name) + '</b><div class="hint">' + x.xp + ' XP · ' + (x.next - x.xp) + ' XP to level ' + (x.level + 1) + '</div></div>' + xpBar(x) + '</div>';
+  h += '<p class="hint" style="margin-bottom:0">' + p.counts.compositions + ' composition' + (p.counts.compositions === 1 ? '' : 's') + ' · ' + p.counts.redrafts + ' redraft' + (p.counts.redrafts === 1 ? '' : 's') + ' · ' + p.counts.fixed + ' flagged error' + (p.counts.fixed === 1 ? '' : 's') + ' fixed</p></div>';
+  h += '<div class="card"><h3>Writing streak</h3>' + (p.streak.hidden ? '<p>Your streak is hidden. Only you can change this.</p><button class="btn ghost sm" data-act="streakhide" data-v="0">Show my streak</button>' :
+    '<p><b>🔥 ' + p.streak.count + ' week' + (p.streak.count === 1 ? '' : 's') + '</b> in a row · best ' + p.streak.best + (p.streak.atRisk ? '<br><span class="hint">Write or redraft something this week to keep it going.</span>' : '') + '</p><p class="hint">One composition or redraft in a week keeps it alive. One missed week is forgiven now and then.</p><button class="btn ghost sm" data-act="streakhide" data-v="1">Hide my streak</button>') + '</div>';
+  h += '<div class="card"><h3>Habit challenge</h3>' + (p.habit ? '<p><b>' + esc(LENS_NAMES[p.habit.lens]) + '</b>: ' + esc(p.habit.text) + '</p><p class="hint">Show it in your next composition.</p><button class="btn ghost sm" data-act="dropHabit">Stop this habit</button>' : '<p class="hint">Open a marked composition and tap <b>Take this on</b> under “Make it better” to start a habit.</p>') + '</div>';
+  h += '<h2>My skill map</h2>' + skillMapCard(p.mastery);
+  h += '<h2>My skills</h2><p class="hint">Bronze: you showed it once. Silver: strong in 2 of your last 3. Gold: strong in your last 4, over at least 3 weeks.</p><div class="mtiles">' + p.mastery.map(function (m) {
+    return '<div class="mtile"><b>' + esc(m.label) + '</b> ' + lvChip(m.level, m.levelName) + '<p class="hint">' + (m.kind === "lens" ? "Maturity & finesse" : "Marking area") + '</p><p><b>Next:</b> ' + esc(m.target) + '</p>' + (m.nextStep ? '<p class="hint">' + esc(m.nextStep) + '</p>' : '') + '</div>';
+  }).join("") + '</div>';
+  h += '<h2 style="margin-top:18px">Badges</h2><div class="gbdgs">' + p.badges.map(function (b) { return '<div class="gbdg' + (b.earned ? '' : ' off') + '"><b>' + (b.earned ? '🏅 ' : '🔒 ') + esc(b.name) + '</b><span class="hint">' + esc(b.desc) + '</span></div>'; }).join("") + '</div>';
+  h += '<h2 style="margin-top:18px">My growth</h2><div class="card">' + sparkline(p.growth.map(function (g) { return g.total; }).filter(function (t) { return t != null; }));
+  if (p.trend.length) h += '<p><b>Since your previous composition:</b></p><ul>' + p.trend.map(function (t) { return '<li>' + esc(t.label) + ': ' + (t.delta > 0 ? '⬆ up' : '⬇ down') + '</li>'; }).join("") + '</ul>';
+  h += '</div><div class="card"><h3>How you earn XP</h3><ul><li>Finish a marked composition: <b>20 XP</b></li><li>Redraft one: <b>30 XP</b>, plus <b>5 XP</b> for each flagged error you fix (up to 8)</li><li>Show your habit in a later composition: <b>25 XP</b></li><li>XP counts for 2 pieces a day. Marks and length never change your XP.</li></ul></div>';
+  return h;
+}
+function vRedraft() {
+  var s = S.sub, r = S.rd; if (!s || !s.result || !r) return '<div class="card">Nothing to redraft.</div>';
+  var log = s.result.grade.log || [];
+  var h = '<div class="noprint"><button class="btn ghost sm" data-act="rdcancel">← Back to my results</button></div><div class="card" style="margin-top:10px"><h2 style="margin:0">Redraft: ' + esc(s.topic) + '</h2><p class="hint">Improve your composition using the feedback, then send it. You earn 30 XP plus 5 XP for every flagged error you fix. ' + (S.me && S.me.redraftCost === 0 ? 'Redrafts are free.' : 'A redraft uses 1 credit.') + '</p></div>';
+  if (log.length) h += '<details class="card" open><summary><b>Things to fix (' + log.length + ')</b></summary><ul>' + log.map(function (it) { return '<li><span class="orig">' + esc(it.quote) + '</span> → <span class="newt">' + esc(it.correction || it.rewrite || "") + '</span></li>'; }).join("") + '</ul></details>';
+  h += '<div class="card"><label for="rd-text">Your composition</label><textarea id="rd-text" style="min-height:340px">' + esc(r.text) + '</textarea><p class="hint" id="rd-count">' + words(r.text) + ' words</p>' + (r.err ? '<p class="err" role="alert">' + esc(r.err) + '</p>' : '') + '<p class="row"><button class="btn" data-act="rdsend"' + (r.busy ? ' disabled' : '') + '>' + (r.busy ? 'Sending…' : 'Send my redraft') + '</button><button class="btn ghost" data-act="rdcancel">Cancel</button></p></div>';
+  return h;
+}
+
+/* ============ transcript review (handwritten) ============ */
+function vReview() {
+  var s = S.sub, o = s.ocr || {};
+  var h = '<div class="card"><h1>Check what we read</h1><p>Some of your handwriting was hard to read (' + (o.illegible_count || 0) + ' unclear word' + ((o.illegible_count || 0) === 1 ? "" : "s") + '). Please compare the text with your photo and fix anything wrong, so you’re marked on what you really wrote. Words marked <b>[illegible]</b> or <b>[?]</b> need your help.</p>';
+  h += '<div class="grid2"><div id="rv-imgs">' + (S.imgs ? Array.from({ length: s.pages }, function (_, i) { return '<p class="hint">Page ' + (i + 1) + '</p><img data-img="' + (i + 1) + '" alt="Your page ' + (i + 1) + '" style="max-width:100%;border-radius:8px;border:2px solid var(--line)">'; }).join("") : '<p class="hint">Your photos have been deleted (we keep them for 24 hours).</p>') + '</div>';
+  h += '<div><label for="rv-text">Text we read (you can edit)</label><textarea id="rv-text" style="min-height:360px">' + esc((s.paragraphs || []).join("\n\n")) + '</textarea></div></div><div id="rv-err" class="err hide"></div>';
+  h += '<p><button class="btn" data-act="confirmtext">✅ Looks right, mark it</button> <button class="btn danger" data-act="delsub">Delete this</button></p></div>';
+  setTimeout(loadReviewImages, 0);
+  return h;
+}
+// topic pictures are fetched with the sign-in token and cached, so every screen can show them
+var TIMG = {};
+async function loadTopicImages() {
+  var imgs = document.querySelectorAll("img[data-timg]");
+  for (var i = 0; i < imgs.length; i++) {
+    var id = imgs[i].dataset.timg;
+    if (TIMG[id]) { imgs[i].src = TIMG[id]; continue; }
+    try {
+      var res = await fetch("/api/topic-images/" + id, { headers: { authorization: "Bearer " + S.session.token } });
+      if (res.ok) { TIMG[id] = URL.createObjectURL(await res.blob()); imgs[i].src = TIMG[id]; }
+    } catch (e) { /* the picture just won't show; the description is still there */ }
+  }
+}
+function setTopicPic(block, id, url) {
+  block.dataset.image = id;
+  var n = block.querySelector("b").textContent;
+  block.querySelector(".picbox").innerHTML = id ? '<img alt="' + n + '" src="' + url + '">' : "<span>No picture yet</span>";
+  block.querySelector('[data-act="tpick"]').textContent = id ? "Replace picture" : "⬆ Upload picture";
+  block.querySelector(".tf-clear").classList.toggle("hide", !id);
+}
+async function loadReviewImages() {
+  var imgs = document.querySelectorAll("[data-img]");
+  for (var i = 0; i < imgs.length; i++) {
+    try {
+      var res = await fetch("/api/submissions/" + S.sub.id + "/image/" + imgs[i].dataset.img, { headers: { authorization: "Bearer " + S.session.token } });
+      if (res.ok) imgs[i].src = URL.createObjectURL(await res.blob());
+    } catch (e) { /* the photo just won't show */ }
+  }
+}
+
+/* ============ results ============ */
+function normChar(c) { if (/[\u2018\u2019\u201B\u2032]/.test(c)) return "'"; if (/[\u201C\u201D\u201F\u2033]/.test(c)) return '"'; if (/[\u2013\u2014]/.test(c)) return "-"; return c.toLowerCase(); }
+function normMap(s) { var out = "", map = [], last = false; for (var i = 0; i < s.length; i++) { var c = normChar(s[i]); if (/\s/.test(c)) { if (last) continue; out += " "; map.push(i); last = true; } else { out += c; map.push(i); last = false; } } return { out: out, map: map }; }
+// Where does a quote sit inside a paragraph? exact -> ignoring case/curly quotes/spaces -> fuzzy words (>= 85%)
+function findQuote(par, quote) {
+  var q = String(quote || "").trim(); if (!q || !par) return null;
+  var ex = par.indexOf(q); if (ex >= 0) return { start: ex, end: ex + q.length };
+  var np = normMap(par), nq = normMap(q).out.trim();
+  var at = nq ? np.out.indexOf(nq) : -1;
+  if (at >= 0) return { start: np.map[at], end: np.map[at + nq.length - 1] + 1 };
+  var wordsP = [], re = /\S+/g, m;
+  while ((m = re.exec(par))) wordsP.push({ w: m[0].toLowerCase().replace(/[^a-z0-9']/g, ""), s: m.index, e: m.index + m[0].length });
+  var wq = q.toLowerCase().split(/\s+/).map(function (x) { return x.replace(/[^a-z0-9']/g, ""); }).filter(Boolean);
+  if (wq.length < 2) return null;
+  var best = null, bestScore = 0;
+  for (var len = Math.max(1, wq.length - 1); len <= wq.length + 1; len++) for (var i = 0; i + len <= wordsP.length; i++) {
+    var hit = 0; for (var j = 0; j < wq.length; j++) if (wordsP[i + Math.min(j, len - 1)].w === wq[j]) hit++;
+    var sc = hit / Math.max(wq.length, len);
+    if (sc > bestScore) { bestScore = sc; best = { start: wordsP[i].s, end: wordsP[i + len - 1].e }; }
+  }
+  return bestScore >= 0.85 ? best : null;
+}
+// Lays the log items onto the paragraphs. Items that cannot be placed (or overlap another) go to `loose` - never lost.
+function layoutNotes(paras, log, filter) {
+  var per = paras.map(function () { return []; }), loose = [];
+  log.forEach(function (it, idx) {
+    var isLang = it.kind === "language";
+    if (filter === "language" && !isLang) return; if (filter === "craft" && isLang) return;
+    var pi = it.paragraph_index - 1, hit = paras[pi] != null ? findQuote(paras[pi], it.quote) : null, where = pi;
+    if (!hit) for (var k = 0; k < paras.length && !hit; k++) { var h2 = findQuote(paras[k], it.quote); if (h2) { hit = h2; where = k; } }
+    if (!hit) { loose.push({ it: it, idx: idx, why: "" }); return; }
+    var clash = per[where].some(function (r) { return hit.start < r.end && hit.end > r.start; });
+    if (clash) { loose.push({ it: it, idx: idx, why: "overlaps another note" }); return; }
+    per[where].push({ start: hit.start, end: hit.end, idx: idx });
+  });
+  per.forEach(function (a) { a.sort(function (x, y) { return x.start - y.start; }); });
+  return { per: per, loose: loose };
+}
+function essayHtml(s) {
+  var paras = s.paragraphs || [], log = s.result.grade.log || [], lay = layoutNotes(paras, log, S.filter), h = "";
+  paras.forEach(function (p, i) {
+    var pos = 0, out = "";
+    lay.per[i].forEach(function (r) {
+      var it = log[r.idx], cls = "m " + (it.kind === "language" ? "l" : "c") + (S.sel === r.idx ? " on" : "") + (S.fixed[r.idx] ? " fixed" : "");
+      out += esc(p.slice(pos, r.start)) + '<mark class="' + cls + '" tabindex="0" role="button" data-act="note" data-i="' + r.idx + '" aria-label="' + esc(it.tag) + ' note">' + esc(p.slice(r.start, r.end)) + '</mark>';
+      pos = r.end;
+    });
+    h += '<p><span class="pn">P' + (i + 1) + '</span>' + out + esc(p.slice(pos)) + '</p>';
+  });
+  return { html: h, loose: lay.loose };
+}
+function noteDetail(it, idx) {
+  var fixed = !!S.fixed[idx];
+  var h = '<div class="tag">' + esc(it.tag) + '</div> ';
+  if (it.kind === "language") h += '<p><span class="orig">' + esc(it.quote) + '</span> → <span class="newt">' + esc(it.correction) + '</span></p><p>' + esc(it.rule) + '</p>';
+  else h += '<p><span class="orig">' + esc(it.quote) + '</span></p><p><b>Try:</b> <span class="newt">' + esc(it.rewrite) + '</span></p><p>' + esc(it.why) + '</p>';
+  return h + '<button class="btn ghost sm" data-act="fixnote" data-i="' + idx + '">' + (fixed ? "↩︎ Not fixed yet" : "✓ I’ve fixed this") + '</button>';
+}
+function paintEssay() {
+  var box = document.getElementById("essay-box"); if (!box || !S.sub || !S.sub.result) return;
+  var e = essayHtml(S.sub), log = S.sub.result.grade.log || [];
+  box.innerHTML = e.html;
+  var loose = document.getElementById("loose-box");
+  loose.innerHTML = e.loose.length ? '<h3>Notes we couldn’t place in your text</h3>' + e.loose.map(function (l) { return '<div class="detail">' + (l.why ? '<p class="hint">' + esc(l.why) + '</p>' : "") + noteDetail(l.it, l.idx) + '</div>'; }).join("") : "";
+  var d = document.getElementById("note-box");
+  d.innerHTML = S.sel != null && log[S.sel] ? '<div class="detail">' + noteDetail(log[S.sel], S.sel) + '</div>' : '<p class="hint">Tap a highlighted phrase to see the note.</p>';
+  var done = Object.keys(S.fixed).filter(function (k) { return S.fixed[k]; }).length;
+  var c = document.getElementById("fixed-count"); if (c) c.textContent = "Fixed " + done + " of " + log.length;
+}
+var MAT_LENSES = [["language_restraint", "Language restraint"], ["plot_control", "Plot control"], ["realism", "Realism"], ["finesse", "Finesse"]];
+var MAT_TYPES = { strength: "Works well", overdone: "Overdone", over_complicated: "Too complicated", unrealistic: "Not very realistic", cliche: "Cliché" };
+function matBadge(r) { return '<span class="badge ' + (r === "Strong" ? "good" : r === "Developing" ? "mid" : "bad") + '">' + esc(r) + '</span>'; }
+// Advisory section: older results (and any marking where the AI left it out) have no `maturity`, and then nothing is shown.
+function maturityHtml(g) {
+  var m = g.maturity; if (!m || !m.lenses) return "";
+  var h = '<div class="card mat-card"><h3>Maturity &amp; finesse <span class="chip">coaching only · not part of your marks</span></h3><p class="hint">Good writers are not the ones with the biggest words or the busiest plots. They choose the right word, keep one clear story under control, and make people and events feel real.</p><p>' + esc(m.overall) + '</p>';
+  h += MAT_LENSES.map(function (l) { var x = m.lenses[l[0]]; return x ? '<div class="mat-lens"><b>' + l[1] + '</b><span>' + matBadge(x.rating) + '</span><span>' + esc(x.comment) + '</span></div>' : ""; }).join("");
+  if (m.examples && m.examples.length) h += '<h3 style="margin-top:12px">In your story</h3>' + m.examples.map(function (x) {
+    return '<div class="mat-ex ' + (x.type === "strength" ? "strength" : "") + '"><span class="tag">' + esc(MAT_TYPES[x.type] || x.type) + '</span> <span class="hint">P' + (x.paragraph_index || 1) + '</span><p><span class="' + (x.type === "strength" ? "newt" : "orig") + '">' + esc(x.quote) + '</span>' + (x.better ? '<br>→ <span class="newt">' + esc(x.better) + '</span>' : '') + '</p><p>' + esc(x.why) + '</p></div>';
+  }).join("");
+  if (m.try_next) h += '<div class="up-box"><b>Try this next time</b><br>' + esc(m.try_next) + '</div>';
+  return h + '</div>';
+}
+function vResult() {
+  var s = S.sub; if (!s || !s.result) return '<div class="card"><span class="spin"></span> Loading…</div>';
+  var r = s.result, g = r.grade, tabs = [["overview", "Overview"], ["essay", "Your essay"], ["feedback", "Feedback"], ["model", "Model essay"]];
+  if (s.externalMarking) tabs.push(["teacher", "Teacher’s marking"]);
+  var h = '<div class="noprint"><button class="btn ghost sm" data-act="home">← My compositions</button></div><div class="card" style="margin-top:10px"><h2 style="margin:0">' + esc(s.topic) + '</h2><span class="hint">' + fmtDate(s.createdAt) + ' · ' + (s.wordCount || 0) + ' words' + (s.pictureUsed ? ' · Picture ' + s.pictureUsed : '') + '</span></div>';
+  h += '<div class="tabs noprint" role="tablist">' + tabs.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join("") + '</div>';
+  /* overview */
+  h += '<section class="sec ' + (S.tab === "overview" ? "on" : "") + '">' + gainHtml(s) + (s.externalMarking ? '<div class="good-box noprint">Your teacher added a second marking. <button class="btn sm" data-act="tab" data-v="teacher">Read it</button></div>' : '') + '<div class="card"><div class="score"><span class="big">' + r.total + '</span><span class="of">/ 36</span></div>';
+  h += '<div class="grid2" style="margin-top:12px"><div><b>Content</b> ' + bandChip(r.content.band) + '<div class="bar" style="margin:6px 0"><i style="width:' + (r.content.score / 18 * 100) + '%"></i></div>' + r.content.score + ' / 18</div><div><b>Language &amp; Organisation</b> ' + bandChip(r.language.band) + '<div class="bar" style="margin:6px 0"><i style="width:' + (r.language.score / 18 * 100) + '%"></i></div>' + r.language.score + ' / 18</div></div></div>';
+  h += '<div class="card"><h3>Examiner’s summary</h3><p>' + esc(g.examiner_summary) + '</p></div>';
+  h += '<div class="card"><h3>Your five areas</h3>' + AREAS.map(function (a) { var b = g.areas[a[0]].band; return '<div class="area"><span>' + a[1] + '</span><div class="bar"><i style="width:' + (b / 5 * 100) + '%"></i></div>' + bandChip(b) + '</div>'; }).join("") + '</div>';
+  var lit = g.litmus, pic = g.picture_integration;
+  h += '<div class="card"><h3>Two quick checks</h3><p><span class="badge ' + (lit.verdict === "Strong" ? "good" : "bad") + '">Theme: ' + (lit.verdict === "Strong" ? "Strong" : "Needs work") + '</span> ' + esc(lit.one_sentence_test) + '</p><p><span class="badge ' + (pic.verdict === "Integral" ? "good" : pic.verdict === "Incidental" ? "mid" : "bad") + '">Picture: ' + esc(pic.verdict) + '</span> ' + esc(pic.explanation) + '</p>' +
+    (g.plot_continuity_issues && g.plot_continuity_issues.length ? '<p><b>Story logic to check:</b></p><ul>' + g.plot_continuity_issues.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '') +
+    (g.maturity && g.maturity.overall ? '<p><span class="chip">Maturity &amp; finesse</span> ' + esc(g.maturity.overall) + ' <button class="btn ghost sm noprint" data-act="tab" data-v="feedback">See details</button></p>' : '') +
+    (g.assumptions ? '<p class="hint">Note: ' + esc(g.assumptions) + '</p>' : '') + '</div>' + (S.session && S.session.role === "user" ? nextStepsHtml(s, g) : '') + '</section>';
+  /* essay */
+  h += '<section class="sec ' + (S.tab === "essay" ? "on" : "") + '"><div class="card"><div class="row noprint"><span class="chip" id="fixed-count"></span><span style="flex:1"></span><button class="btn sm ' + (S.filter === "all" ? "" : "ghost") + '" data-act="filter" data-v="all">All</button><button class="btn sm ' + (S.filter === "language" ? "" : "ghost") + '" data-act="filter" data-v="language">Language</button><button class="btn sm ' + (S.filter === "craft" ? "" : "ghost") + '" data-act="filter" data-v="craft">Craft</button></div>';
+  h += '<p class="hint"><mark class="m l">Orange</mark> = language fix · <mark class="m c">Blue</mark> = make it stronger</p><div id="note-box" aria-live="polite"></div><div class="essay" id="essay-box"></div><div id="loose-box"></div></div></section>';
+  /* feedback */
+  h += '<section class="sec ' + (S.tab === "feedback" ? "on" : "") + '"><div class="card">' + AREAS.map(function (a) { var x = g.areas[a[0]]; return '<details class="fb" open><summary>' + a[1] + ' ' + bandChip(x.band) + '</summary><div class="good-box"><b>What you did well</b><br>' + esc(x.strengths) + '</div>' + (x.why_this_band ? '<p><b>Why this band</b><br>' + esc(x.why_this_band) + '</p>' : '') + '<div class="up-box"><b>How to level up</b><br>' + esc(x.how_to_level_up) + '</div></details>'; }).join("");
+  h += maturityHtml(g);
+  if (g.good_phrases_quoted && g.good_phrases_quoted.length) h += '<h3 style="margin-top:14px">Phrases that worked well</h3><ul>' + g.good_phrases_quoted.map(function (x) { return '<li>“' + esc(x) + '”</li>'; }).join("") + '</ul>';
+  if (g.show_dont_tell_rewrites && g.show_dont_tell_rewrites.length) h += '<h3>Show, don’t tell</h3>' + g.show_dont_tell_rewrites.map(function (x) { return '<p><span class="orig">' + esc(x.original) + '</span><br>→ <span class="newt">' + esc(x.rewrite) + '</span></p>'; }).join("");
+  h += '</div></section>';
+  /* model essay */
+  h += '<section class="sec ' + (S.tab === "model" ? "on" : "") + '"><div class="card">';
+  if (s.modelEssayState === "ready") {
+    var m = s.modelEssay;
+    h += '<div class="row noprint"><button class="btn sm ' + (S.showTech ? "" : "ghost") + '" data-act="tech">' + (S.showTech ? "Hide" : "Show") + ' techniques</button><button class="btn sm ' + (S.compare ? "" : "ghost") + '" data-act="compare">Compare with my essay</button></div>';
+    h += (m.title ? '<h2>' + esc(m.title) + '</h2>' : '') + '<p class="hint">A Band 5 example on the same topic (' + m.word_count + ' words). Use it to learn from, not to copy.</p>';
+    m.paragraphs.forEach(function (p, i) {
+      var tech = S.showTech && p.techniques.length ? '<div>' + p.techniques.map(function (t) { return '<span class="tag" title="' + esc(t.note) + '">' + esc(t.tag) + '</span>'; }).join("") + (p.techniques[0].note ? '<span class="hint"> ' + esc(p.techniques[0].note) + '</span>' : '') + '</div>' : "";
+      if (S.compare) h += '<div class="grid2" style="margin-bottom:10px"><div><span class="hint">Yours (P' + (i + 1) + ')</span><p>' + esc((s.paragraphs || [])[i] || "—") + '</p></div><div><span class="hint">Model (P' + (i + 1) + ')</span><p>' + esc(p.text) + '</p>' + tech + '</div></div>';
+      else h += '<p style="font-size:1.05rem;line-height:1.8">' + esc(p.text) + '</p>' + tech;
+    });
+    h += '<h3 style="margin-top:16px">Vocabulary bank</h3><div class="vocab">' + m.vocab_bank.map(function (v) { return '<div><b>' + esc(v.word) + '</b><br><span class="hint">' + esc(v.meaning_in_context) + '</span></div>'; }).join("") + '</div>';
+    if (m.adaptation_note) h += '<h3 style="margin-top:16px">Use this story for other themes</h3><p>' + esc(m.adaptation_note) + '</p>';
+  } else if (s.modelEssayState === "pending") h += '<p><span class="spin"></span> Your model essay is being written. This tab will fill in by itself in a minute.</p>';
+  else h += '<p>We couldn’t write the model essay this time. Your marks and feedback are not affected, and this didn’t cost anything extra.</p><p><button class="btn" data-act="retrymodel">Try again</button></p>';
+  h += '</div></section>';
+  if (s.externalMarking) h += '<section class="sec ' + (S.tab === "teacher" ? "on" : "") + '"><div class="card"><h3>Teacher’s marking</h3>' + extBlock(s.externalMarking) + '</div></section>';
+  /* footer actions */
+  h += '<div class="card noprint"><div class="row"><button class="btn ghost" data-act="print">🖨️ Print / save as PDF</button><button class="btn ghost" data-act="again">✏️ Write another</button><span style="flex:1"></span><button class="btn ghost sm" data-act="concern">Something doesn’t look right?</button><button class="btn danger sm" data-act="delsub">Delete this</button></div><div id="concern-box"></div>' + (S.imgs ? '<p class="hint">Your handwriting photos will be deleted automatically on ' + fmtDate(S.imgs.expiresAt) + '.</p>' : '') + '</div>';
+  return h;
+}
+
+function vExt() {
+  var s = S.sub;
+  return '<div class="noprint"><button class="btn ghost sm" data-act="home">← My compositions</button></div><div class="card" style="margin-top:10px"><h2 style="margin:0">' + esc(s.topic) + '</h2><span class="hint">' + fmtDate(s.createdAt) + '</span></div><div class="card"><h3>Teacher’s marking</h3><p class="hint">The automatic marking could not be completed (your credit was returned), but your teacher marked this composition.</p>' + extBlock(s.externalMarking) + '</div><div class="card"><h3>Your composition</h3>' + (s.paragraphs || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join("") + '</div>';
+}
+
+/* ============ credits + account ============ */
+function vCredits() {
+  return '<div class="card"><h1>Credits</h1><p>You have <b>' + S.me.credits + '</b> credit' + (S.me.credits === 1 ? "" : "s") + '. One credit marks one composition (reading handwriting, marks, feedback and a model essay).</p><p>You get a free credit when you sign up. If you need more, <b>please ask your teacher</b>: they can add credits to your account.</p><p><button class="btn ghost" data-act="home">← Back</button></p></div>';
+}
+function vAccount() {
+  return '<div class="card"><h1>My account</h1><p><b>' + esc(S.me.name) + '</b><br>' + esc(S.me.email) + '</p><h3>Delete my account</h3><p>This permanently deletes your account, all your compositions, any photos and your credits. It cannot be undone.</p><label for="del-pw">Type your password to confirm</label><input id="del-pw" type="password" autocomplete="current-password"><div id="del-err" class="err hide"></div><p><button class="btn danger" data-act="delaccount">Delete everything</button> <button class="btn ghost" data-act="home">Cancel</button></p></div>';
+}
+
+/* ============ admin ============ */
+var ATABS = [["overview", "Overview"], ["subs", "Compositions"], ["users", "Users"], ["topics", "Topics"], ["concerns", "Concerns"], ["analytics", "Analytics"], ["external", "External AI"], ["ai", "AI health"], ["settings", "Settings"]];
+function vAdmin() {
+  var side = '<nav class="side" aria-label="Teacher console sections">' + ATABS.map(function (t) { return '<button data-act="atab" data-v="' + t[0] + '"' + (S.admin.tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join("") + '</nav>';
+  return '<div class="console">' + side + '<div class="cmain">' + vAdminInner() + '</div></div>';
+}
+function vAdminInner() {
+  var a = S.admin, h = '<h1>Teacher console</h1><div class="tabs" role="tablist">' + ATABS.map(function (t) { return '<button role="tab" aria-selected="' + (a.tab === t[0]) + '" data-act="atab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join("") + '</div>';
+  if (a.copyText) h += '<div class="card"><label for="x-copy">Select all, then copy</label><textarea id="x-copy" readonly style="min-height:200px">' + esc(a.copyText) + '</textarea><p><button class="btn ghost sm" data-act="extcopyclose">Close</button></p></div>';
+  if (a.loading) return h + '<p><span class="spin"></span> Loading…</p>';
+  var d = a.data;
+  if (!d) return h;
+  if (a.tab === "overview") {
+    h += classOverview(a.cls);
+    h += '<div class="card"><p><b>' + d.users + '</b> users · credits pupils still hold <b>' + d.credits.outstanding + '</b> · open concerns <b>' + d.openConcerns + '</b></p><p>Compositions: ' + (Object.keys(d.submissions).map(function (k) { return esc(k) + " " + d.submissions[k]; }).join(" · ") || "none yet") + '</p><p>Handwriting reading: <b>' + (d.handwriting ? "on" : "OFF (needs GEMINI_API_KEY)") + '</b><br>AI services connected: ' + (d.providers.length ? esc(d.providers.join(", ")) : "<b>none configured</b>") + '</p></div>';
+  } else if (a.tab === "subs") {
+    h += '<div class="card"><div class="row"><select id="a-status" style="width:auto"><option value="">All statuses</option>' + ["uploaded", "queued", "ocr", "needs_review", "grading", "modelling", "complete", "failed"].map(function (x) { return '<option' + (a.status === x ? " selected" : "") + '>' + x + '</option>'; }).join("") + '</select><input id="a-q" type="text" placeholder="email or topic" style="width:auto;flex:1" value="' + esc(a.q || "") + '"><button class="btn sm" data-act="asearch">Search</button></div></div>';
+    h += '<div class="card tablewrap"><table><tr><th>When</th><th>User</th><th>Topic</th><th>Status</th><th>Score</th><th>By</th><th></th></tr>' + d.submissions.map(function (s) { return '<tr><td>' + fmtDate(s.createdAt) + '</td><td>' + esc(s.email) + '</td><td>' + esc(s.topic) + '</td><td>' + esc(s.status) + (s.tries ? ' (' + s.tries + ' tries)' : '') + (s.error ? '<br><span class="hint">' + esc(s.error) + '</span>' : '') + '</td><td>' + (s.total == null ? "" : s.total) + '</td><td>' + esc(s.markedBy || "") + '</td><td><button class="btn ghost sm" data-act="asub" data-id="' + esc(s.id) + '">Open</button></td></tr>'; }).join("") + '</table></div>';
+    if (a.detail) {
+      var x = a.detail, rr = x.result;
+      h += '<div class="card"><h3>' + esc(x.topic) + ' <span class="hint">' + esc(x.userEmail) + '</span></h3><p>Status <b>' + esc(x.status) + '</b> · tries ' + x.tries + ' · by ' + esc(x.markedBy || "-") + ' · prompt ' + esc(x.promptVersion || "-") + '</p>' + (x.errorMessage ? '<p class="hint">' + esc(x.errorMessage) + '</p>' : '') + (x.warnings && x.warnings.length ? '<p><b>Guard-rail notes:</b> ' + esc(x.warnings.join(", ")) + '</p>' : '') + (rr ? '<p><b>' + rr.total + '/36</b> (Content ' + rr.content.score + ' B' + rr.content.band + ', Language ' + rr.language.score + ' B' + rr.language.band + ')</p>' : '') + '<details><summary>Student text</summary><p>' + esc((x.paragraphs || []).join("\n\n")).replace(/\n/g, "<br>") + '</p></details>' + (["failed", "queued", "ocr", "grading", "modelling"].indexOf(x.status) >= 0 ? '<p><button class="btn" data-act="aretry" data-id="' + esc(x.id) + '">Retry marking (free for the user)</button></p>' : '') + '</div>';
+      h += extForm(x);
+    }
+  } else if (a.tab === "users") {
+    h += '<div class="card"><div class="row"><input id="a-uq" type="text" placeholder="search email or name" style="flex:1" value="' + esc(a.q || "") + '"><button class="btn sm" data-act="ausearch">Search</button></div></div><div class="card tablewrap"><table><tr><th>User</th><th>Credits</th><th>Comps</th><th>Last in</th><th></th></tr>' + d.users.map(function (u) { return '<tr><td>' + esc(u.name) + '<br><span class="hint">' + esc(u.email) + '</span></td><td>' + u.credits + '</td><td>' + u.submissions + '</td><td>' + (u.lastLoginAt ? fmtDate(u.lastLoginAt) : "") + '</td><td><button class="btn ghost sm" data-act="acredit" data-id="' + esc(u.id) + '">± credits</button> <button class="btn ghost sm" data-act="apw" data-id="' + esc(u.id) + '">Reset password</button></td></tr>'; }).join("") + '</table></div>';
+  } else if (a.tab === "topics") {
+    h += '<p><button class="btn sm" data-act="atopicnew">+ New topic</button></p>' + (a.newTopic ? topicForm({ id: "", title: "", tags: [], pictures: [], active: true }) : "") + d.topics.map(function (t) { return topicForm(t); }).join("");
+  } else if (a.tab === "concerns") {
+    h += '<div class="card tablewrap"><table><tr><th>When</th><th>User</th><th>Concern</th><th></th></tr>' + (d.concerns.map(function (c) { return '<tr><td>' + fmtDate(c.createdAt) + '</td><td>' + esc(c.email) + '</td><td>' + esc(c.message) + '</td><td>' + (c.resolved ? "resolved" : '<button class="btn ghost sm" data-act="aresolve" data-id="' + esc(c.id) + '">Resolve</button> ') + '<button class="btn ghost sm" data-act="asub2" data-id="' + esc(c.submissionId) + '">Open</button></td></tr>'; }).join("") || '<tr><td colspan="4" class="hint">No concerns.</td></tr>') + '</table></div>';
+  } else if (a.tab === "analytics") {
+    h += analyticsTab(d, a);
+  } else if (a.tab === "external") {
+    h += '<div class="card"><h3>Get a second marking from an external AI</h3><p>Use a separate AI chat (for example ChatGPT, Claude or Gemini) to mark a pupil’s composition <b>the same way the coach does</b>, then add its marking for the pupil to read.</p><ol><li>Open <b>Compositions</b>, open the pupil’s composition and tap <b>Copy prompt + this composition</b>.</li><li>Paste it into a <b>new chat</b> with the external AI (use its strongest model; one new chat per pupil).</li><li>Copy the AI’s whole reply. It should end with a <b>FINAL MARKS</b> line.</li><li>Back on the composition, paste the reply into <b>External AI marking</b>, enter which AI it was and the scores, tick <b>Share with the pupil</b> and Save.</li></ol><p class="hint">The prompt below is your marking prompt word for word, plus the school rules the app also enforces (caps: under ' + d.hardCapWords + ' words, and under ' + d.softCapWords + ' words). The rules update automatically if you change Marking rules in Settings.</p></div>';
+    h += '<div class="card"><h3>The prompt</h3><textarea id="x-prompt" readonly style="min-height:260px;font-family:monospace;font-size:.8rem">' + esc(d.prompt) + '</textarea><p class="row"><button class="btn" data-act="extcopyprompt">📋 Copy the prompt</button><button class="btn ghost" data-act="extcopyblank">📋 Copy a blank composition form</button></p><p class="hint">For a composition that is not in the app: copy the prompt, then the blank form, and fill in the form in the same chat.</p></div>';
+  } else if (a.tab === "ai") {
+    var w = d.stats.windows;
+    var gl = function (x) { return x.total ? Object.keys(x.graded).map(function (k) { return esc(k) + " " + x.graded[k]; }).join(" · ") : "nothing yet"; };
+    h += '<div class="card"><h3>Who marked compositions</h3><p>Last 24 hours: ' + gl(w.h24) + '<br>Last 7 days: ' + gl(w.d7) + '</p></div>';
+    h += '<div class="card tablewrap"><h3>Provider calls (7 days)</h3><table><tr><th>Provider</th><th>OK</th><th>Failed</th><th>Why they failed</th></tr>' + (Object.keys(d.stats.providers).map(function (p) { var x = d.stats.providers[p]; return '<tr><td>' + esc(p) + '</td><td>' + x.ok + '</td><td>' + x.fail + '</td><td>' + esc(Object.keys(x.reasons).map(function (r) { return r + " " + x.reasons[r]; }).join(", ")) + '</td></tr>'; }).join("") || '<tr><td colspan="4" class="hint">No calls yet.</td></tr>') + '</table></div>';
+    h += '<div class="card"><h3>Configured</h3><p>' + (d.configured.map(function (c) { return esc(c.provider) + "/" + esc(c.key) + (c.vision ? " (vision)" : ""); }).join(", ") || "none") + '</p></div>';
+  } else if (a.tab === "settings") {
+    var st = d;
+    h += '<div class="card"><h3>Credits</h3><label for="s-bonus">Free credits at sign-up</label><input id="s-bonus" type="number" min="0" max="50" value="' + st.signupBonus + '"><label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input id="s-redraft-on" type="checkbox" style="width:auto"' + (st.redraftEnabled !== false ? ' checked' : '') + '> Allow pupils to redraft (rewrite) a marked composition</label><p class="hint" style="margin-top:2px">Turn this off to remove the Redraft button for everyone. Existing redrafts and XP are kept.</p><label for="s-redraft">A redraft costs</label><select id="s-redraft"><option value="1"' + (st.redraftCost === 1 ? ' selected' : '') + '>1 credit (same as a new composition)</option><option value="0"' + (st.redraftCost === 0 ? ' selected' : '') + '>Free (each composition can be redrafted twice)</option></select><p class="hint">Credits cannot be bought. To give a pupil more, open Users and use ± credits. Free redrafts still use AI marking, so they cost you AI calls.</p></div>';
+    h += '<div class="card"><h3>Marking rules</h3><div class="grid2"><div><label for="s-hard">Under this many words → both parts capped at Band 2</label><input id="s-hard" type="number" value="' + st.grading.hardCapWords + '"></div><div><label for="s-soft">Under this many words → Content capped at Band 3</label><input id="s-soft" type="number" value="' + st.grading.softCapWords + '"></div><div><label for="s-min">Smallest composition accepted (words)</label><input id="s-min" type="number" value="' + st.grading.minWords + '"></div><div><label for="s-max">Largest composition accepted (words)</label><input id="s-max" type="number" value="' + st.grading.maxWords + '"></div></div></div>';
+    h += '<div class="card"><h3>AI</h3><p class="hint">Marking tries the providers in this order and moves on if one fails. For the most accurate marks use your strongest model first, and consider switching off weaker providers.</p><label for="s-gem">Gemini model (also reads handwriting)</label><input id="s-gem" type="text" value="' + esc(st.ai.geminiModel) + '"><label for="s-groq">Groq model</label><input id="s-groq" type="text" value="' + esc(st.ai.groqModel) + '"><label for="s-or">OpenRouter model (free models only)</label><input id="s-or" type="text" value="' + esc(st.ai.openRouterModel) + '"><p>' + ["gemini", "groq", "openrouter", "workers-ai"].map(function (p) { return '<label style="display:inline-flex;gap:6px;margin-right:14px;font-weight:600"><input type="checkbox" data-prov="' + p + '"' + (st.ai.allowed.indexOf(p) >= 0 ? " checked" : "") + '> ' + p + '</label>'; }).join("") + '</p></div><p><button class="btn" data-act="asave">Save settings</button></p>';
+  }
+  return h;
+}
+
+/* ============ v1.1: teacher analytics ============ */
+var ERR_TAGS = { grammar: "Grammar", tense: "Tense", spelling: "Spelling", "dialogue-punct": "Dialogue punctuation", "phrasal-verb": "Phrasal verbs", "word-form": "Word form", "show-not-tell": "Show, don’t tell", "sentence-variety": "Sentence variety", "word-choice": "Word choice", pacing: "Pacing" };
+function anBar(label, n, max, text) { return '<tr><td>' + esc(label) + '</td><td style="width:50%"><div class="bar"><i style="width:' + (max ? Math.round(n / max * 100) : 0) + '%"></i></div></td><td>' + esc(text == null ? n : text) + '</td></tr>'; }
+function anStack(l) { var t = l.strong + l.developing + l.needsWork || 1; return '<div class="stk" title="Strong ' + l.strong + ', Developing ' + l.developing + ', Needs Work ' + l.needsWork + '"><i class="s" style="width:' + l.strong / t * 100 + '%"></i><i class="d" style="width:' + l.developing / t * 100 + '%"></i><i class="n" style="width:' + l.needsWork / t * 100 + '%"></i></div>'; }
+function skillTiles(p) {
+  return '<div class="mtiles">' + p.mastery.map(function (m) {
+    return '<div class="mtile"><b>' + esc(m.label) + '</b> ' + lvChip(m.level, m.levelName) + '<p class="hint">' + (m.kind === "lens" ? "Maturity & finesse" : "Marking area") + '</p><p><b>Next:</b> ' + esc(m.target) + '</p>' + (m.nextStep ? '<p class="hint">' + esc(m.nextStep) + '</p>' : '') + '</div>';
+  }).join("") + '</div>';
+}
+function anProfile(pp) {
+  var p = pp.data, x = p.xp;
+  var h = '<div class="noprint"><button class="btn ghost sm" data-act="apupilclose">← Back to Analytics</button></div><h1 style="margin-top:10px">' + esc(pp.name) + '</h1><p class="hint">' + esc(pp.email) + '</p>';
+  h += '<div class="card"><div class="lvl"><div><b style="font-size:1.2rem">Level ' + x.level + ' · ' + esc(x.name) + '</b><div class="hint">' + x.xp + ' XP</div></div>' + xpBar(x) + '</div><p class="hint" style="margin-bottom:0">' + p.counts.compositions + ' composition' + (p.counts.compositions === 1 ? '' : 's') + ' · ' + p.counts.redrafts + ' redraft' + (p.counts.redrafts === 1 ? '' : 's') + ' · streak ' + p.streak.count + ' week' + (p.streak.count === 1 ? '' : 's') + (p.streak.hidden ? ' (the pupil has chosen to hide it from their own page)' : '') + '</p></div>';
+  h += '<h2>Skill map</h2>' + skillMapCard(p.mastery) + '<h2>Skills</h2>' + skillTiles(p);
+  h += '<h2 style="margin-top:18px">Badges</h2><div class="gbdgs">' + p.badges.map(function (b) { return '<div class="gbdg' + (b.earned ? '' : ' off') + '"><b>' + (b.earned ? '🏅 ' : '🔒 ') + esc(b.name) + '</b><span class="hint">' + esc(b.desc) + '</span></div>'; }).join("") + '</div>';
+  h += '<h2 style="margin-top:18px">Growth</h2><div class="card">' + sparkline(p.growth.map(function (g) { return g.total; }).filter(function (t) { return t != null; })) + '</div>';
+  h += '<p><button class="btn" data-act="apupilsubs" data-email="' + esc(pp.email) + '">Open their compositions</button></p>';
+  return h;
+}
+function classOverview(an) {
+  if (!an) return "";
+  var t = an.totals, now = an.generatedAt, wk = an.engagement.weekly || [];
+  var thisWeek = wk.filter(function (w) { return w.weekStart > now - 7 * 86400000; }).reduce(function (n, w) { return n + w.compositions + w.redrafts; }, 0);
+  var lasts = an.pupils.filter(function (r) { return r.lastTotal != null; }), avg = lasts.length ? Math.round(lasts.reduce(function (n, r) { return n + r.lastTotal; }, 0) / lasts.length * 10) / 10 : null;
+  var rr = an.engagement.redraftRate;
+  var tile = function (big, label) { return '<div class="tile"><div class="big">' + big + '</div><div class="hint">' + label + '</div></div>'; };
+  var h = '<h2 class="ovh">Class at a glance</h2><div class="tiles">' + tile(t.active + ' of ' + t.pupils, 'pupils wrote in the last 3 weeks') + tile(thisWeek, 'pieces marked in the last 7 days') + tile(avg == null ? '–' : avg + ' / 36', 'class average, latest piece per pupil') + tile(rr == null ? '–' : rr + '%', 'of first drafts were redrafted') + '</div>';
+  var need = an.pupils.filter(function (r) { return r.stalled || (r.quiet && r.compositions); }), fresh = an.pupils.filter(function (r) { return !r.compositions; }).length;
+  h += '<div class="card"><h3>Who may need a conversation</h3>' + (need.length ? '<p class="row">' + need.slice(0, 12).map(function (r) { return '<button class="chip" data-act="ovpupil" data-id="' + esc(r.id) + '" data-name="' + esc(r.name) + '" data-email="' + esc(r.email) + '">' + esc(r.name) + ' <span class="an-flag">' + (r.stalled ? 'marks flat' : 'quiet lately') + '</span></button>'; }).join("") + '</p>' : '<p>Nobody stands out right now.</p>') + (fresh ? '<p class="hint">' + fresh + ' pupil' + (fresh === 1 ? ' has' : 's have') + ' not sent a first composition yet.</p>' : '') + '</div>';
+  var w = an.weak, et = w.errorTags[0], areas = w.areas.filter(function (x) { return x.n; }).sort(function (a, b) { return a.avgBand - b.avgBand; }), lens = w.lenses.slice().sort(function (a, b) { return b.needsWork - a.needsWork; })[0];
+  h += '<div class="card"><h3>What to teach next</h3>' + ((et || areas.length) ? '<ul>' + (et ? '<li>Most common mistake: <b>' + esc(et.tag) + '</b> (' + et.count + ' times, ' + et.pupils + ' pupil' + (et.pupils === 1 ? '' : 's') + ').</li>' : '') + (areas.length ? '<li>Lowest-scoring part of the marking: <b>' + esc(areas[0].label) + '</b> (average band ' + areas[0].avgBand + ').</li>' : '') + (lens && lens.needsWork ? '<li>Writing-with-maturity skill most pupils still need work on: <b>' + esc(lens.label) + '</b>.</li>' : '') + '</ul><p class="hint">Open <b>Analytics</b> for the full picture. With a small class these are pointers, not statistics.</p>' : '<p class="hint">Appears once pupils have marked compositions.</p>') + '</div>';
+  if (wk.length) { var mx = Math.max.apply(null, wk.map(function (x) { return x.compositions + x.redrafts; }).concat([1])); h += '<div class="card"><h3>Pieces marked each week</h3><svg viewBox="0 0 ' + wk.length * 24 + ' 60" role="img" aria-label="Bar chart of pieces marked each week, most recent on the right" style="width:100%;max-width:420px;height:auto">' + wk.map(function (x, i) { var n = x.compositions + x.redrafts, hh = Math.max(2, n / mx * 52); return '<rect x="' + (i * 24 + 3) + '" y="' + (58 - hh) + '" width="18" height="' + hh + '" rx="3" fill="var(--brand)"><title>' + n + ' piece' + (n === 1 ? '' : 's') + '</title></rect>'; }).join("") + '</svg><p class="hint">Oldest week on the left, this week on the right.</p></div>'; }
+  return h + '<h2 class="ovh">System status</h2>';
+}
+function analyticsTab(d, a) {
+  if (a.pupil) return anProfile(a.pupil);
+  var an = d.analytics, sub = a.sub || "growth", t = an.totals;
+  var h = '<div class="card"><div class="row"><div class="tabs" role="tablist" style="margin:0">' + [["growth", "Growth"], ["weak", "Class weak spots"], ["engage", "Engagement"]].map(function (x) { return '<button role="tab" aria-selected="' + (sub === x[0]) + '" data-act="ansub" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div><span style="flex:1"></span><button class="btn ghost sm" data-act="present" aria-pressed="'+(document.body.classList.contains("present"))+'">🖥 Present</button><button class="btn ghost sm" data-act="acsv">⬇ Export CSV</button></div>';
+  h += '<p class="hint">' + t.pupils + ' pupils · ' + t.active + ' wrote in the last 3 weeks · ' + t.compositions + ' marked pieces (' + t.redrafts + ' redrafts). With a class this size these are pointers for a conversation, not statistics.</p></div>';
+  if (sub === "growth") {
+    h += '<div class="card tablewrap"><h3>Pupils</h3><table><tr><th>Pupil</th><th>Pieces</th><th>Redrafts</th><th>First → latest</th><th>Level</th><th>Streak</th><th>Badges</th><th>Most common errors</th></tr>' + (an.pupils.map(function (r) {
+      var flags = (r.stalled ? '<span class="an-flag">flat</span>' : '') + (r.quiet && r.compositions ? '<span class="an-flag">quiet</span>' : '');
+      return '<tr><td><div class="nm"><button class="mini-map" data-act="apupil" data-id="' + esc(r.id) + '" data-name="' + esc(r.name) + '" data-email="' + esc(r.email) + '" aria-label="Open ' + esc(r.name) + '’s profile and skill map" title="Open profile and skill map">' + skillMapSvg(r.skills || [], false, r.name) + '</button><div><button class="pname" data-act="apupil" data-id="' + esc(r.id) + '" data-name="' + esc(r.name) + '" data-email="' + esc(r.email) + '">' + esc(r.name) + '</button><br><span class="hint pemail">' + esc(r.email) + '</span> ' + flags + '</div></div></td><td>' + r.compositions + '</td><td>' + r.redrafts + '</td><td>' + (r.firstTotal == null ? "–" : r.firstTotal + (r.compositions > 1 ? " → " + r.lastTotal + " (" + (r.change > 0 ? "+" : "") + r.change + ")" : "")) + '</td><td>' + esc(r.levelName) + '<br><span class="hint">' + r.xp + ' XP</span></td><td>' + r.streak + '</td><td>' + r.badges.length + '</td><td>' + (r.topErrors.map(function (e) { return esc(ERR_TAGS[e.tag] || e.tag) + ' ×' + e.n; }).join("<br>") || "–") + '</td></tr>';
+    }).join("") || '<tr><td colspan="8" class="hint">No marked compositions yet.</td></tr>') + '</table><p class="hint">Tap a small skill map or a pupil’s name to open that pupil’s full skill map. Outer ring = Gold. <span class="an-flag">flat</span> last three pieces did not improve · <span class="an-flag">quiet</span> nothing marked for 3 weeks or more</p></div>';
+    var ri = an.growth.redraftImpact;
+    h += '<div class="card"><h3>Does redrafting help?</h3>' + (ri.pairs ? '<p>Across <b>' + ri.pairs + '</b> redraft' + (ri.pairs === 1 ? '' : 's') + ', the mark changed by <b>' + (ri.avgTotalChange > 0 ? "+" : "") + ri.avgTotalChange + '</b> on average, and pupils fixed <b>' + ri.avgFixed + '</b> flagged errors per redraft.</p>' : '<p class="hint">No redrafts yet.</p>') + '</div>';
+  } else if (sub === "weak") {
+    var w = an.weak, mx = w.errorTags.length ? w.errorTags[0].count : 0;
+    h += '<div class="card tablewrap"><h3>Most common errors and craft notes</h3><table>' + (w.errorTags.map(function (e) { return anBar(ERR_TAGS[e.tag] || e.tag, e.count, mx, e.count + " (" + e.pupils + " pupil" + (e.pupils === 1 ? "" : "s") + ")"); }).join("") || '<tr><td class="hint">Nothing yet.</td></tr>') + '</table></div>';
+    h += '<div class="card tablewrap"><h3>Rubric areas: average band</h3><table>' + w.areas.map(function (x) { return anBar(x.label, x.avgBand || 0, 5, x.avgBand == null ? "–" : "Band " + x.avgBand); }).join("") + '</table></div>';
+    h += '<div class="card tablewrap"><h3>Maturity &amp; finesse (coaching only)</h3><table>' + w.lenses.map(function (l) { return '<tr><td>' + esc(l.label) + '</td><td style="width:50%">' + anStack(l) + '</td><td>' + l.strong + ' strong · ' + l.developing + ' developing · ' + l.needsWork + ' needs work</td></tr>'; }).join("") + '</table></div>';
+    h += '<div class="card"><h3>Theme and pictures</h3><p>Theme problems (a relevance trap or a weak litmus test): <b>' + (w.themeTrapRate == null ? "–" : w.themeTrapRate + "%") + '</b> of pieces.</p><p>Picture use: <b>' + w.pictureUse.Integral + '</b> integral · <b>' + w.pictureUse.Incidental + '</b> incidental · <b>' + w.pictureUse.Missing + '</b> missing</p></div>';
+    h += '<div class="card tablewrap"><h3>By topic</h3><table><tr><th>Topic</th><th>Pieces</th><th>Average mark</th><th>Theme problems</th></tr>' + (w.byTopic.map(function (x) { return '<tr><td>' + esc(x.topic) + '</td><td>' + x.n + '</td><td>' + (x.avgTotal == null ? "–" : x.avgTotal + " / 36") + '</td><td>' + (x.trapRate == null ? "–" : x.trapRate + "%") + '</td></tr>'; }).join("") || '<tr><td colspan="4" class="hint">Nothing yet.</td></tr>') + '</table></div>';
+  } else {
+    var e = an.engagement, wk = e.weekly, wmax = wk.reduce(function (m, x) { return Math.max(m, x.compositions + x.redrafts); }, 0);
+    h += '<div class="card"><h3>At a glance</h3><p>Redraft rate: <b>' + (e.redraftRate == null ? "–" : e.redraftRate + "%") + '</b> of first drafts get a redraft · typical wait before redrafting: <b>' + (e.medianHoursToRedraft == null ? "–" : e.medianHoursToRedraft + " hours") + '</b></p><p>Pupils on a streak of 2+ weeks: <b>' + e.streaks.active + '</b> · longest streak: <b>' + e.streaks.best + '</b> weeks · pupils who tried a habit: <b>' + e.habitUptake.pupils + ' of ' + e.habitUptake.of + '</b></p></div>';
+    h += '<div class="card tablewrap"><h3>Writing per week</h3><table><tr><th>Week of</th><th></th><th>Pieces</th><th>Redrafts</th><th>Pupils</th></tr>' + (wk.map(function (x) { return '<tr><td>' + fmtDate(x.weekStart) + '</td><td style="width:40%"><div class="bar"><i style="width:' + (wmax ? Math.round((x.compositions + x.redrafts) / wmax * 100) : 0) + '%"></i></div></td><td>' + x.compositions + '</td><td>' + x.redrafts + '</td><td>' + x.pupils + '</td></tr>'; }).join("") || '<tr><td colspan="5" class="hint">Nothing yet.</td></tr>') + '</table></div>';
+    var fmx = e.funnel.reduce(function (m, x) { return Math.max(m, x.count); }, 0);
+    h += '<div class="card tablewrap"><h3>Where pupils drop off in the new-composition steps (90 days)</h3><table>' + e.funnel.map(function (x) { return anBar("Step " + x.step + ": " + x.name, x.count, fmx, x.count + " visits"); }).join("") + '</table><p class="hint">Each visit to the page is counted once per step. Only the step number is recorded, never what was written.</p></div>';
+    h += '<div class="card tablewrap"><h3>Badges earned</h3><table>' + e.badgeUnlocks.map(function (b) { return anBar(b.name, b.pupils, an.totals.pupils, b.pupils + " pupil" + (b.pupils === 1 ? "" : "s")); }).join("") + '</table></div>';
+    var rc = e.rewardCheck;
+    h += '<div class="card"><h3>Do the rewards change behaviour?</h3>' + (rc.pupils ? '<p>For <b>' + rc.pupils + '</b> pupil' + (rc.pupils === 1 ? '' : 's') + ' who earned a skill badge at least 4 weeks ago: <b>' + rc.beforePerWeek + '</b> pieces a week in the 4 weeks before, <b>' + rc.afterPerWeek + '</b> in the 4 weeks after.</p>' : '<p class="hint">Not enough data yet (it needs pupils who earned a skill badge at least 4 weeks ago).</p>') + '<p class="hint">' + esc(rc.note) + '</p></div>';
+  }
+  return h;
+}
+function extForm(x) {
+  var e = x.externalMarking || {}, canCopy = !!(x.paragraphs && x.paragraphs.length), v = function (n) { return n == null ? "" : esc(n); };
+  return '<div class="card" style="border-color:var(--warn-t)"><h3>External AI marking for this pupil</h3><p class="hint">Mark this composition with a separate AI using our prompt, then paste its marking here. The pupil sees it on a “Teacher’s marking” tab when <b>Share</b> is ticked.</p>' +
+    '<p><button class="btn ghost sm" data-act="extcopy" data-id="' + esc(x.id) + '"' + (canCopy ? "" : " disabled") + '>📋 Copy prompt + this composition</button> <span class="hint">' + (canCopy ? "Paste it into a new chat with the external AI." : "No text yet (handwriting has not been read).") + '</span></p>' +
+    '<label for="x-src">Which AI marked it?</label><input id="x-src" type="text" maxlength="60" value="' + v(e.source) + '" placeholder="e.g. ChatGPT, Claude, Gemini">' +
+    '<div class="grid3"><div><label for="x-tot">Total / 36 (optional)</label><input id="x-tot" type="number" min="0" max="36" value="' + v(e.total) + '"></div><div><label for="x-con">Content / 18 (optional)</label><input id="x-con" type="number" min="0" max="18" value="' + v(e.content) + '"></div><div><label for="x-lan">Language &amp; Org. / 18 (optional)</label><input id="x-lan" type="number" min="0" max="18" value="' + v(e.language) + '"></div></div>' +
+    '<label for="x-text">Paste the external AI’s marking</label><textarea id="x-text" style="min-height:220px">' + esc(e.text || "") + '</textarea>' +
+    '<label style="display:flex;gap:8px;font-weight:600"><input type="checkbox" id="x-share"' + (e.text && !e.shared ? "" : " checked") + '> Share with the pupil</label>' +
+    '<p><button class="btn" data-act="extsave" data-id="' + esc(x.id) + '">Save marking</button> ' + (e.text ? '<button class="btn danger" data-act="extdel" data-id="' + esc(x.id) + '">Remove</button>' : '') + '</p></div>';
+}
+function topicForm(t) {
+  var p = t.pictures || [];
+  return '<div class="card" data-topic="' + esc(t.id || "new") + '"><label>Title</label><input type="text" class="tf-title" maxlength="100" value="' + esc(t.title) + '"><label>Tags (comma separated)</label><input type="text" class="tf-tags" value="' + esc((t.tags || []).join(", ")) + '">' + [0, 1, 2].map(function (i) {
+    var pic = p[i] || {}, img = pic.image || "";
+    return '<div class="picblock" data-image="' + esc(img) + '"><b>Picture ' + (i + 1) + '</b><div class="picrow" style="margin-top:6px"><div><div class="picbox">' + (img ? '<img data-timg="' + esc(img) + '" alt="Picture ' + (i + 1) + '">' : '<span>No picture yet</span>') + '</div><p style="margin:6px 0 0"><input type="file" class="tf-file" accept="image/jpeg,image/png,image/webp" style="display:none" data-act-change="tupload"><button class="btn ghost sm" data-act="tpick">' + (img ? 'Replace picture' : '⬆ Upload picture') + '</button> <button class="btn ghost sm tf-clear' + (img ? '' : ' hide') + '" data-act="tclear">Remove picture</button></p></div><div><label>Description (the AI marks from this text, so say what the picture shows)</label><textarea class="tf-pic" style="min-height:96px" maxlength="400">' + esc(pic.description || "") + '</textarea></div></div></div>';
+  }).join("") + '<label style="display:flex;gap:8px;font-weight:600"><input type="checkbox" class="tf-active"' + (t.active ? " checked" : "") + '> Shown to users</label><p><button class="btn sm" data-act="atopicsave" data-id="' + esc(t.id) + '">Save</button> ' + (t.id ? '<button class="btn danger sm" data-act="atopicoff" data-id="' + esc(t.id) + '">Switch off</button>' : '') + '</p></div>';
+}
+async function loadAdmin() {
+  var a = S.admin; a.loading = true; a.data = null; render(true);
+  var path = { overview: "/api/admin/overview", subs: "/api/admin/submissions?status=" + encodeURIComponent(a.status || "") + "&q=" + encodeURIComponent(a.q || ""), users: "/api/admin/users?q=" + encodeURIComponent(a.q || ""), topics: "/api/admin/topics", concerns: "/api/admin/concerns", analytics: "/api/admin/analytics?days=90", external: "/api/admin/external-prompt", ai: "/api/admin/ai-health", settings: "/api/admin/settings" }[a.tab];
+  var r = await api(path);
+  if (a.tab === "overview" && r.ok) { var r2 = await api("/api/admin/analytics?days=90", { quiet: true }); a.cls = r2.ok ? r2.data.analytics : null; }
+  a.loading = false; a.data = r.ok ? r.data : null;
+  if (!r.ok) toast(r.data.error || "Couldn’t load that.");
+  if (S.view === "admin") render(true);
+}
+function aval(id) { var e = document.getElementById(id); return e ? e.value : ""; }
+
+/* ============ actions ============ */
+var A = {
+  home: function () { S.driving = null; S.view = "home"; render(); loadHome(); },
+  authtab: function (el) { S.authTab = el.dataset.v; render(); },
+  login: async function () {
+    var r = await api("/api/login", { method: "POST", body: { email: aval("li-email"), password: aval("li-pw") }, quiet: true });
+    if (!r.ok) return authError(r.data.error || "Couldn’t sign in."); afterAuth(r.data, "user");
+  },
+  signup: async function () {
+    var c = document.getElementById("su-consent");
+    var r = await api("/api/signup", { method: "POST", quiet: true, body: { displayName: aval("su-name"), email: aval("su-email"), password: aval("su-pw"), role: aval("su-role"), consent: !!(c && c.checked) } });
+    if (!r.ok) return authError(r.data.error || "Couldn’t create the account."); afterAuth(r.data, "user");
+  },
+  adminlogin: async function () {
+    var r = await api("/api/admin/login", { method: "POST", body: { username: aval("ad-user"), password: aval("ad-pw") }, quiet: true });
+    if (!r.ok) return authError(r.data.error || "Not authorised."); afterAuth(r.data, "admin");
+  },
+  logout: async function () { await api("/api/logout", { method: "POST", quiet: true }); signOutLocal(); },
+  credits: function () { go("credits"); },
+  account: function () { go("account"); },
+  new: function () { startWizard(); },
+  open: function (el) { openSub(el.dataset.id); },
+  pickTopic: function (el) { S.w.custom = false; S.w.topicId = el.dataset.id; S.w.err = ""; render(true); },
+  pickCustom: function () { S.w.custom = true; S.w.topicId = null; render(true); var e = document.getElementById("w-custom"); if (e) e.focus(); },
+  itype: function (el) { readStep(); S.w.inputType = el.dataset.v; render(true); },
+  pickfiles: function () { var f = document.getElementById("w-files"); if (f) f.click(); },
+  fdel: function (el) { S.w.files.splice(Number(el.dataset.i), 1); render(true); },
+  fup: function (el) { var i = Number(el.dataset.i); if (i > 0) { var f = S.w.files, t = f[i - 1]; f[i - 1] = f[i]; f[i] = t; render(true); } },
+  wback: function () { readStep(); S.w.step--; S.w.err = ""; render(); logStep(); },
+  wnext: function () {
+    readStep(); var w = S.w;
+    if (w.step === 1 && ((w.custom && !w.customTopic) || (!w.custom && !w.topicId))) return wErr("Please choose a topic first.");
+    if (w.step === 3) {
+      if (w.inputType === "typed" && words(w.text) < 20) return wErr("Please write a little more first.");
+      if (w.inputType === "handwritten" && !w.files.length) return wErr("Please add at least one photo.");
+    }
+    w.err = ""; w.step++; render(); logStep();
+  },
+  wsend: function () { sendComposition(); },
+  present: function () { var on = !document.body.classList.contains("present"); document.body.classList.toggle("present", on); toast(on ? "Presentation mode on: larger text, emails hidden" : "Presentation mode off"); render(true); },
+  theme: function () { var n = { auto: "light", light: "dark", dark: "auto" }[themeNow()]; if (n === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", n); try { if (n === "auto") localStorage.removeItem("psle_theme"); else localStorage.setItem("psle_theme", n); } catch (e) {} renderTop(); toast("Colour theme: " + { auto: "Auto (follows your device)", light: "Light", dark: "Dark" }[n]); },
+  progress: function () { go("progress"); loadProgress(); },
+  streakhide: async function (el) { var r = await api("/api/me/prefs", { method: "POST", body: { hideStreak: el.dataset.v === "1" } }); if (r.ok) loadProgress(); else toast(r.data.error || "Please try again."); },
+  takehabit: async function () { var r = await api("/api/habit", { method: "POST", body: { submissionId: S.sub.id, lens: aval("h-lens") } }); if (r.ok) { toast("Habit started. Show it in your next composition."); loadProgress(); } else toast(r.data.error || "Please try again."); },
+  dropHabit: async function () { var r = await api("/api/habit", { method: "DELETE" }); if (r.ok) loadProgress(); },
+  redraft: function () { var s = S.sub; S.rd = { parentId: s.id, text: (s.paragraphs || []).join("\n\n"), err: "", busy: false }; go("redraft"); },
+  rdcancel: function () { S.rd = null; go("result"); },
+  rdsend: async function () {
+    var r0 = S.rd; if (!r0 || r0.busy) return; r0.text = aval("rd-text"); r0.busy = true; r0.err = ""; render(true);
+    var c = await api("/api/submissions", { method: "POST", body: { parentId: r0.parentId, text: r0.text } });
+    if (!c.ok) { r0.busy = false; r0.err = c.data.error || "Something went wrong."; render(true); return; }
+    var st = await api("/api/submissions/" + c.data.id + "/start", { method: "POST" });
+    if (!st.ok) { r0.busy = false; r0.err = st.data.error || "Could not start marking."; render(true); return; }
+    S.rd = null; await refreshMe(); beginWork(c.data.id, false);
+  },
+
+  tab: function (el) { S.tab = el.dataset.v; render(true); },
+  note: function (el) { S.sel = Number(el.dataset.i); paintEssay(); },
+  fixnote: function (el) { var i = el.dataset.i; S.fixed[i] = !S.fixed[i]; paintEssay(); },
+  filter: function (el) { S.filter = el.dataset.v; S.sel = null; render(true); },
+  tech: function () { S.showTech = !S.showTech; render(true); },
+  compare: function () { S.compare = !S.compare; render(true); },
+  print: function () { window.print(); },
+  again: function () { startWizard(); },
+  retrymodel: async function () { toast("Writing your model essay…"); S.sub.modelEssayState = "pending"; render(true); var r = await api("/api/submissions/" + S.sub.id + "/retry-model", { method: "POST" }); await loadSub(S.sub.id); if (S.view === "result") render(true); if (!r.ok) toast(r.data.error || "Please try again."); },
+  concern: function () { document.getElementById("concern-box").innerHTML = '<label for="cn-text">Tell us what looks wrong</label><textarea id="cn-text" style="min-height:80px" maxlength="800"></textarea><p><button class="btn sm" data-act="sendconcern">Send</button></p>'; },
+  sendconcern: async function () { var r = await api("/api/submissions/" + S.sub.id + "/concern", { method: "POST", body: { message: aval("cn-text") } }); if (r.ok) { document.getElementById("concern-box").innerHTML = '<p class="ok">Thank you. We’ll take a look.</p>'; } else toast(r.data.error || "Please try again."); },
+  delsub: async function () {
+    if (!confirm("Delete this composition for good? " + (S.sub && S.sub.status === "needs_review" ? "Your credit will be returned." : ""))) return;
+    var r = await api("/api/submissions/" + S.sub.id, { method: "DELETE" });
+    if (r.ok) { S.driving = null; await refreshMe(); toast("Deleted."); A.home(); } else toast(r.data.error || "Couldn’t delete that.");
+  },
+  confirmtext: async function () {
+    var r = await api("/api/submissions/" + S.sub.id + "/confirm-transcript", { method: "POST", body: { text: aval("rv-text") } });
+    if (!r.ok) { var e = document.getElementById("rv-err"); e.textContent = r.data.error || "Please try again."; e.classList.remove("hide"); return; }
+    beginWork(S.sub.id, true);
+  },
+  delaccount: async function () {
+    if (!confirm("Delete your account and everything in it?")) return;
+    var r = await api("/api/me", { method: "DELETE", body: { password: aval("del-pw") } });
+    if (r.ok) { signOutLocal(); toast("Your account has been deleted."); } else { var e = document.getElementById("del-err"); e.textContent = r.data.error || "Couldn’t delete."; e.classList.remove("hide"); }
+  },
+  /* admin */
+  atab: function (el) { S.admin = { tab: el.dataset.v }; loadAdmin(); },
+  asearch: function () { S.admin.status = aval("a-status"); S.admin.q = aval("a-q"); S.admin.detail = null; loadAdmin(); },
+  ausearch: function () { S.admin.q = aval("a-uq"); loadAdmin(); },
+  asub: async function (el) { var r = await api("/api/admin/submissions/" + el.dataset.id); if (r.ok) { S.admin.detail = r.data.submission; render(true); } },
+  asub2: async function (el) { var r = await api("/api/admin/submissions/" + el.dataset.id); if (r.ok) { S.admin = { tab: "subs", detail: r.data.submission }; await loadAdmin(); S.admin.detail = r.data.submission; render(true); } },
+  aretry: async function (el) { var r = await api("/api/admin/submissions/" + el.dataset.id + "/retry", { method: "POST" }); toast(r.ok ? "Retry started: status " + r.data.status : r.data.error || "Couldn’t retry."); },
+  acredit: async function (el) { var n = prompt("Credits to add (use a minus sign to take away):", "1"); if (n == null) return; var note = prompt("Note (optional):", "") || ""; var r = await api("/api/admin/users/" + el.dataset.id + "/credits", { method: "POST", body: { delta: Number(n), note: note } }); toast(r.ok ? "New balance: " + r.data.credits : r.data.error || "Couldn’t change that."); if (r.ok) loadAdmin(); },
+  apw: async function (el) { var p = prompt("New password for this user (min 8 characters):"); if (!p) return; var r = await api("/api/admin/users/" + el.dataset.id + "/password", { method: "POST", body: { password: p } }); toast(r.ok ? "Password changed." : r.data.error || "Couldn’t change it."); },
+  extcopy: async function (el) { var r = await api("/api/admin/submissions/" + el.dataset.id + "/external-prompt"); if (!r.ok) return toast(r.data.error || "Couldn’t build the prompt."); copyOut(r.data.prompt, "Copied. Paste it into a new chat with the external AI."); },
+  extcopyprompt: function () { copyOut(S.admin.data.prompt, "Prompt copied."); },
+  extcopyblank: function () { copyOut(S.admin.data.blankInput, "Blank composition form copied."); },
+  extcopyclose: function () { S.admin.copyText = null; render(true); },
+  extsave: async function (el) {
+    var id = el.dataset.id, share = document.getElementById("x-share").checked;
+    var r = await api("/api/admin/submissions/" + id + "/external-marking", { method: "POST", body: { source: aval("x-src"), total: aval("x-tot"), content: aval("x-con"), language: aval("x-lan"), text: aval("x-text"), share: share } });
+    toast(r.ok ? (r.data.shared ? "Saved. The pupil can now read it." : "Saved. It stays hidden from the pupil until you tick Share.") : r.data.error || "Couldn’t save.");
+    if (r.ok) { var d = await api("/api/admin/submissions/" + id); if (d.ok) { S.admin.detail = d.data.submission; render(true); } }
+  },
+  extdel: async function (el) {
+    if (!confirm("Remove this external marking? The pupil will no longer see it.")) return;
+    var id = el.dataset.id, r = await api("/api/admin/submissions/" + id + "/external-marking", { method: "DELETE" });
+    if (r.ok) { var d = await api("/api/admin/submissions/" + id); if (d.ok) { S.admin.detail = d.data.submission; render(true); } toast("Removed."); } else toast(r.data.error || "Couldn’t remove it.");
+  },
+  tpick: function (el) { el.closest(".picblock").querySelector(".tf-file").click(); },
+  tclear: function (el) { setTopicPic(el.closest(".picblock"), "", null); },
+  atopicnew: function () { S.admin.newTopic = true; render(true); },
+  atopicsave: async function (el) {
+    var card = el.closest("[data-topic]"), id = el.dataset.id, pics = [], noText = false;
+    Array.prototype.forEach.call(card.querySelectorAll(".picblock"), function (b) {
+      var d = b.querySelector(".tf-pic").value, img = b.dataset.image || "";
+      if (!d.trim()) { if (img) noText = true; return; }
+      pics.push({ description: d, image: img });
+    });
+    if (noText) { toast("Add a description for each picture you uploaded: the AI marks from the description."); return; }
+    var body = { title: card.querySelector(".tf-title").value, tags: card.querySelector(".tf-tags").value.split(",").map(function (x) { return x.trim(); }).filter(Boolean), pictures: pics, active: card.querySelector(".tf-active").checked };
+    var r = await api(id ? "/api/admin/topics/" + id : "/api/admin/topics", { method: id ? "PUT" : "POST", body: body });
+    toast(r.ok ? "Saved." : r.data.error || "Couldn’t save."); if (r.ok) { S.topics = []; S.admin.newTopic = false; loadAdmin(); }
+  },
+  atopicoff: async function (el) { var r = await api("/api/admin/topics/" + el.dataset.id, { method: "DELETE" }); if (r.ok) { S.topics = []; loadAdmin(); } },
+  aresolve: async function (el) { var r = await api("/api/admin/concerns/" + el.dataset.id + "/resolve", { method: "POST" }); if (r.ok) loadAdmin(); },
+  ansub: function (el) { S.admin.sub = el.dataset.v; render(true); },
+  apupil: async function (el) { var r = await api("/api/admin/pupil-progress/" + el.dataset.id); if (!r.ok) return toast(r.data.error || "Couldn’t load that."); S.admin.pupil = { id: el.dataset.id, name: el.dataset.name, email: el.dataset.email, data: r.data, badges: r.data.badges }; render(true); window.scrollTo(0, 0); },
+  ovpupil: async function (el) { S.admin = { tab: "analytics" }; await loadAdmin(); await A.apupil(el); },
+  apupilclose: function () { S.admin.pupil = null; render(true); },
+  apupilsubs: function (el) { S.admin = { tab: "subs", q: el.dataset.email }; loadAdmin(); },
+  acsv: async function () {
+    var res; try { res = await fetch("/api/admin/analytics.csv", { headers: { authorization: "Bearer " + S.session.token } }); } catch (e) { return toast("You seem to be offline."); }
+    if (!res.ok) return toast("Couldn’t export that.");
+    var blob = await res.blob(), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "plain-ink-lab-analytics.csv"; document.body.appendChild(a); a.click(); a.remove();
+  },
+  asave: async function () {
+    var allowed = Array.prototype.filter.call(document.querySelectorAll("[data-prov]"), function (c) { return c.checked; }).map(function (c) { return c.dataset.prov; });
+    var r = await api("/api/admin/settings", { method: "POST", body: { signupBonus: Number(aval("s-bonus")), redraftEnabled: !!document.getElementById("s-redraft-on").checked, redraftCost: Number(aval("s-redraft")), grading: { hardCapWords: Number(aval("s-hard")), softCapWords: Number(aval("s-soft")), minWords: Number(aval("s-min")), maxWords: Number(aval("s-max")) }, ai: { geminiModel: aval("s-gem"), groqModel: aval("s-groq"), openRouterModel: aval("s-or"), allowed: allowed } } });
+    toast(r.ok ? "Settings saved." : r.data.error || "Couldn’t save."); if (r.ok) loadAdmin();
+  },
+};
+document.addEventListener("click", function (e) {
+  var el = e.target.closest("[data-act]"); if (!el || el.disabled) return;
+  var fn = A[el.dataset.act]; if (fn) { e.preventDefault(); fn(el, e); }
+});
+document.addEventListener("keydown", function (e) {
+  if ((e.key === "Enter" || e.key === " ") && e.target && e.target.tagName === "MARK" && e.target.dataset.act) { e.preventDefault(); A.note(e.target); }
+  if (e.key === "Enter" && e.target && /^(li-email|li-pw)$/.test(e.target.id)) A.login();
+  if (e.key === "Enter" && e.target && e.target.id === "ad-pw") A.adminlogin();
+});
+document.addEventListener("input", function (e) {
+  if (e.target && e.target.id === "rd-text") { var rc = document.getElementById("rd-count"); if (rc) rc.textContent = words(e.target.value) + " words"; }
+  if (e.target && e.target.dataset && e.target.dataset.live === "count") { var c = document.getElementById("w-count"); if (c) c.textContent = words(e.target.value) + " words · aim for 150–400 words, as in the real paper. Press Enter twice between paragraphs."; }
+});
+document.addEventListener("change", async function (e) {
+  var t = e.target;
+  if (t && t.dataset && t.dataset.actChange === "tupload") {
+    var f0 = t.files && t.files[0], block = t.closest(".picblock"); if (!f0) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(f0.type)) { toast("Please choose a JPEG, PNG or WebP picture."); t.value = ""; return; }
+    toast("Uploading…");
+    var blob = await shrink(f0);
+    if (blob.size > 3 * 1024 * 1024) { toast("That picture is too large (limit 3 MB)."); t.value = ""; return; }
+    var r = await api("/api/admin/topic-images", { method: "POST", raw: blob, mime: blob.type || f0.type });
+    if (!r.ok) { toast(r.data.error || "Couldn’t upload that picture."); t.value = ""; return; }
+    var url = URL.createObjectURL(blob); TIMG[r.data.id] = url; setTopicPic(block, r.data.id, url);
+    toast("Picture added. Remember to tap Save."); t.value = ""; return;
+  }
+  if (!t || !t.dataset || t.dataset.actChange !== "addfiles") return;
+  var list = Array.prototype.slice.call(t.files || []), w = S.w;
+  for (var i = 0; i < list.length; i++) {
+    if (w.files.length >= 4) { toast("You can add up to 4 pages."); break; }
+    var f = list[i];
+    if (!/^(image\/|application\/pdf)/.test(f.type) && !/\.(heic|heif)$/i.test(f.name)) { toast("“" + f.name + "” isn’t a photo or PDF."); continue; }
+    w.files.push({ file: f, url: /^image\/(jpeg|png|webp|gif)/.test(f.type) ? URL.createObjectURL(f) : "" });
+  }
+  render(true);
+});
+
+/* ============ start ============ */
+(async function init() {
+  var cfg = await api("/api/public-config", { quiet: true });
+  if (cfg.ok) S.cfg = cfg.data;
+  try { S.session = JSON.parse(store("psle_session") || "null"); } catch (e) { S.session = null; }
+  if (S.session && S.session.role === "admin") {
+    var o = await api("/api/admin/overview", { quiet: true });
+    if (o.ok) { S.view = "admin"; render(); loadAdmin(); return; }
+    S.session = null; store("psle_session", null);
+  } else if (S.session) {
+    if (await refreshMe()) {
+      S.view = "home"; render(); loadHome();
+      return;
+    }
+    S.session = null; store("psle_session", null);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Plain Ink Lab - PSLE Composition Coach - Guide v1.3</title>
+<style>
+@page { size: A4; margin: 24mm 16mm 20mm 16mm;
+  @top-right { content: "Plain Ink Lab  |  Guide v1.3"; font: 9pt Inter, sans-serif; color: #667085; padding-bottom: 3mm; border-bottom: 0.4mm solid #e6dfc8; vertical-align: bottom; width: 100%; text-align: right; }
+  @bottom-center { content: counter(page); font: 9pt Inter, sans-serif; color: #667085; } }
+@page cover { margin: 0; @top-right { content: none; border: 0 } @bottom-center { content: none } }
+@page toc { @top-left { content: "CONTENTS"; font: 700 9pt Inter, sans-serif; color: #667085; padding-bottom: 3mm; border-bottom: 0.4mm solid #e6dfc8; vertical-align: bottom; width: 100%; } }
+@page p1 { @top-left { content: "PART 1  |  PUPILS AND PARENTS"; font: 700 9pt Inter, sans-serif; color: #3b5bdb; padding-bottom: 3mm; border-bottom: 0.4mm solid #e6dfc8; vertical-align: bottom; width: 100%; } }
+@page p2 { @top-left { content: "PART 2  |  TEACHERS"; font: 700 9pt Inter, sans-serif; color: #0b8f6a; padding-bottom: 3mm; border-bottom: 0.4mm solid #e6dfc8; vertical-align: bottom; width: 100%; } }
+@page p3 { @top-left { content: "PART 3  |  ADMINS"; font: 700 9pt Inter, sans-serif; color: #b85a0b; padding-bottom: 3mm; border-bottom: 0.4mm solid #e6dfc8; vertical-align: bottom; width: 100%; } }
+:root { --blue:#3b5bdb; --blue-d:#2b44a8; --green:#0b8f6a; --orange:#b85a0b; --ink:#232830; --muted:#667085; --line:#e6dfc8; --cream:#faf6ea; }
+* { box-sizing: border-box; }
+body { font: 10.2pt/1.5 Inter, "DejaVu Sans", sans-serif; color: var(--ink); margin: 0; counter-reset: fig; }
+section.cover { page: cover; break-after: page; min-height: 297mm; padding: 68mm 20mm 0 20mm; }
+section.contents { page: toc; break-after: page; }
+section.part { break-before: page; }
+section.p1 { page: p1; } section.p2 { page: p2; } section.p3 { page: p3; }
+h1.title { font-size: 34pt; line-height: 1.1; color: var(--blue-d); margin: 0 0 4mm; }
+.subtitle { font-size: 15pt; color: var(--muted); margin: 0 0 12mm; }
+h1 { font-size: 20pt; margin: 0 0 4mm; }
+h2 { font-size: 14.5pt; color: var(--blue-d); margin: 8mm 0 2.5mm; break-after: avoid; }
+h3 { font-size: 11pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.4mm; } ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; } li { margin: 0 0 1.2mm; }
+ol { list-style: none; padding-left: 0; counter-reset: step; } ol > li { counter-increment: step; position: relative; padding-left: 7mm; }
+ol > li::before { content: counter(step); position: absolute; left: 0; top: 0; font-weight: 800; }
+.banner { color: #fff; border-radius: 6mm; padding: 9mm 10mm; margin-bottom: 7mm; break-inside: avoid; }
+.banner .k { font-size: 11pt; font-weight: 700; letter-spacing: .5px; } .banner .t { font-size: 25pt; font-weight: 800; line-height: 1.15; margin: 1mm 0 2mm; } .banner .s { font-size: 11pt; }
+.p1 .banner { background: var(--blue); } .p2 .banner { background: var(--green); } .p3 .banner { background: var(--orange); }
+.p2 h2 { color: var(--blue-d); }
+table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 9.2pt; break-inside: auto; }
+th { background: var(--blue); color: #fff; text-align: left; padding: 2mm 2.6mm; font-weight: 700; }
+td { padding: 2mm 2.6mm; border: 0.3mm solid var(--line); vertical-align: top; } tr:nth-child(even) td { background: var(--cream); } tr { break-inside: avoid; } tr:has(> th) { break-after: avoid; }
+table.plain th { background: transparent; color: inherit; } table.plain td { background: #fff !important; }
+.note { border-left: 1.6mm solid #b7791f; background: #fff7dc; padding: 3mm 4mm; margin: 0 0 4mm; border-radius: 0 1.5mm 1.5mm 0; break-inside: avoid; font-size: 9.6pt; }
+.note.green { border-color: #0b8f6a; background: #e9faf3; } .note.grey { border-color: #667085; background: #f1f3f5; } .note.purple { border-color: #7950f2; background: #f6f1ff; }
+.note b.h { display: block; margin-bottom: 1mm; }
+.hint { color: var(--muted); font-size: 8.8pt; }
+code, pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.2pt; } pre { background: #f3f4f6; border: 0.3mm solid #dfe3e8; padding: 3mm 4mm; border-radius: 1.5mm; white-space: pre-wrap; break-inside: avoid; margin: 0 0 3mm; }
+.band-chip { font-weight: 700; }
+/* figures */
+figure { margin: 0 0 4mm; break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; border: 0.3mm solid #d9d3bd; border-radius: 1.5mm; background: #fff; }
+figcaption { counter-increment: fig; font-size: 8.8pt; color: var(--muted); margin-top: 1.5mm; }
+figcaption::before { content: "Figure " counter(fig) ". "; font-weight: 700; }
+.row2 { display: flex; gap: 5mm; align-items: flex-start; justify-content: center; break-inside: avoid; margin-bottom: 3mm; } .row2 figure { flex: 1 1 0; min-width: 0; margin: 0; }
+.row3 { display: flex; gap: 4mm; align-items: flex-start; justify-content: center; break-inside: avoid; margin-bottom: 3mm; } .row3 figure { flex: 1 1 0; min-width: 0; margin: 0; }
+.h60 img { max-height: 118mm; max-width: 100%; } .h90 img { max-height: 170mm; } .h110 img { max-height: 205mm; } .h75 img { max-height: 140mm; } .h45 img { max-height: 80mm; }
+.pb { break-before: page; margin-top: 0; }
+.w80 img { max-width: 80%; }
+.sample { color: var(--muted); font-size: 8.8pt; }
+/* contents */
+.toc-part { font-weight: 800; font-size: 11pt; margin: 5mm 0 1.5mm; display: flex; justify-content: space-between; }
+.toc-item { display: flex; align-items: baseline; font-size: 9.6pt; color: #475467; margin-left: 4mm; padding: 0.5mm 0; } .toc-item .dots { flex: 1; border-bottom: 0.4mm dotted #98a2b3; margin: 0 1.5mm; transform: translateY(-1mm); }
+.cover-table td { padding: 2.2mm 3mm; } .cover-table tr td:first-child { width: 48mm; }
+</style></head><body>
+
+<section class="cover">
+<h1 class="title">Plain Ink Lab<br><span style="font-size:55%">PSLE Composition Coach</span></h1>
+<p class="subtitle">A guide for pupils, teachers and admins</p>
+<table class="cover-table plain">
+<tr><td>Part 1: Pupils (and parents)</td><td>Sign up, send in a composition, read your marks, redraft, earn XP and badges, and use the feedback to improve.</td></tr>
+<tr><td>Part 2: Teachers</td><td>Using the coach with a class, the teacher console (credits, topics, concerns), teaching maturity and finesse, a second marking from an external AI, and the Analytics tab.</td></tr>
+<tr><td>Part 3: Admins</td><td>Set-up, daily running, credits, topics, settings, privacy and troubleshooting.</td></tr>
+</table>
+<div class="note"><b class="h">Please note</b>Marks from the coach are <b>AI estimates</b> based on the published PSLE Continuous Writing rubric (36 marks). They are practice feedback, <b>not</b> official MOE marks. This guide describes <b>version 1.1</b> of the app. Credits cannot be bought: they come from the sign-up bonus and from your teacher.</div>
+<div class="note green"><b class="h">New in version 1.1: progress, redrafts and analytics</b>Pupils now earn <b>XP, levels, a weekly streak, skill medals and badges</b> for <b>improving</b>, not for high marks; they can <b>redraft</b> a marked composition and take on a <b>habit challenge</b>. Teachers get an <b>Analytics</b> tab (growth, class weak spots, engagement) and can set whether redrafts cost a credit.</div>
+<div class="note green"><b class="h">New in version 1.3: a class overview on the Overview tab</b>The Overview tab now opens with <b>Class at a glance</b>: four numbers, who may need a conversation, what to teach next and a weekly chart. The wording across the app is plainer, and phones and tablets get larger tap targets.</div>
+<div class="note green"><b class="h">Also new since version 1.1: a new look, dark mode and a teacher sidebar</b>Everyone can switch between <b>Light, Dark and Auto</b> with the button at the top right (Auto follows the device). On a computer the teacher console now has a <b>left sidebar</b>; on tablets and phones it keeps the tabs. Analytics has a <b>Present</b> button for the projector. Marks, data and how the coach works are unchanged.</div>
+<div class="note purple"><b class="h">Version 1.0: Maturity &amp; finesse</b>Every marking now includes a coaching section that teaches pupils to write with maturity, realism and finesse, instead of piling on big words, heavy description or a complicated plot. It is <b>advice only and never changes the marks</b>. The model essay follows the same rule. See "Maturity &amp; finesse" in Part 1 and "Teaching maturity and finesse" in Part 2.</div>
+<p class="sample">All screenshots in this guide use <b>sample data</b>: a pupil called Aisha and an invented composition. Your own screens will show your own work.</p>
+</section>
+
+<section class="contents">
+<h1>Contents</h1>
+<!--TOC-->
+</section>
+
+<!-- ======================= PART 1 ======================= -->
+<section class="part p1">
+<div class="banner"><div class="k">PART 1</div><div class="t">For pupils (and parents)</div><div class="s">Get marks, feedback and a model essay in about two minutes</div></div>
+<h1>Part 1: Pupils and parents</h1>
+<p class="hint">The screenshots in this guide use sample data (a pupil called Aisha and an invented composition). Your own screens will show your own work.</p>
+
+<h2 class="sec" id="p1-gives">What the coach gives you</h2>
+<ul>
+<li>A <b>mark out of 36</b>: Content out of 18 plus Language &amp; Organisation out of 18, just like the PSLE.</li>
+<li>A <b>band (1 to 5)</b> for each of five areas, so you can see exactly where to improve.</li>
+<li><b>What you did well</b> first, then <b>how to level up</b>, for every area.</li>
+<li>Your own essay with <b>tappable highlights</b>: orange for language fixes, blue for ways to make a sentence stronger.</li>
+<li><b>New:</b> a <b>Maturity &amp; finesse</b> card that shows how to write like a confident author: the right word, one clear story, real people. It is coaching only and is <b>not part of your marks</b>.</li>
+<li>A <b>Band 5 model essay</b> on the same topic, with the techniques labelled and a vocabulary bank.</li>
+</ul>
+
+<h2 class="sec" id="p1-account">1. Create your account</h2>
+<ol>
+<li>Open the coach link and tap <b>Create account</b>.</li>
+<li>Type the name to show, your email and a password (at least 8 characters). Younger pupils should ask a parent or guardian to do this step.</li>
+<li>Choose <b>Parent / guardian</b> or <b>Student</b>.</li>
+<li>Tick the box. It says that your writing is sent to AI services to be read and marked, that handwriting photos are deleted after 24 hours, and that you can delete things whenever you like.</li>
+<li>Tap <b>Create my account</b>. Your first composition is free (the school or organiser can change this).</li>
+</ol>
+<p>Next time, tap <b>Sign in</b>. You stay signed in on your device for 30 days unless you tap <b>Sign out</b>. On a shared computer, always sign out when you finish.</p>
+<div class="row2">
+<figure class="h90"><img src="shots/fig-01-create-account.png"><figcaption>Creating an account: your name, email and password, and a tick to agree.</figcaption></figure>
+<figure class="h90"><img src="shots/fig-02-home.png"><figcaption>Your home screen. Marked compositions show their score and band, and a label appears when your teacher has added a marking.</figcaption></figure>
+</div>
+
+<h2 class="sec" id="p1-send">2. Send in a composition</h2>
+<table>
+<tr><th style="width:26mm">Step</th><th>What to do</th></tr>
+<tr><td>1. Topic</td><td>Choose a topic from the list, or tap <b>I have my own topic (from school)</b> and type it.</td></tr>
+<tr><td>2. Pictures</td><td>Look at the three pictures: the picture is on the left and what it shows is written beside it. In the PSLE you must use at least one. Pick the one you used (or say you are not sure and the examiner will decide). With your own topic, you can type what each picture showed; this helps the examiner check your story.</td></tr>
+<tr><td>3. Your writing</td><td>Choose <b>Type it</b> or <b>Photo of my handwriting</b> (see below). Aim for 150 words or more. Press Enter twice between paragraphs.</td></tr>
+<tr><td>4. Send</td><td>Check the summary, then tap <b>Send for marking</b>. This uses 1 credit.</td></tr>
+</table>
+<div class="row2">
+<figure class="h60"><img src="shots/fig-03-step1-topic.png"><figcaption>Step 1: choose a topic, or type your own.</figcaption></figure>
+<figure class="h60"><img src="shots/fig-04-step2-pictures.png"><figcaption>Step 2: look at each picture, read what it shows, and say which one you used.</figcaption></figure>
+</div>
+<h3>Typing</h3>
+<p>Type or paste your story. A word counter shows how long it is. Very short pieces (under 150 words) are capped at a low band, so write a complete story with a beginning, a problem, a turning point and an ending.</p>
+<h3>Photographing handwriting</h3>
+<ul>
+<li>Use good light and lay the page flat. Keep the whole page in the picture and avoid shadows.</li>
+<li><b>One photo per page</b>, up to <b>4 pages</b>, in order. Use the arrow button to move a page earlier, or the cross to remove it.</li>
+<li>Photos (JPEG, PNG, WebP, HEIC) and PDFs work. Each file can be up to 8 MB; big photos are shrunk automatically.</li>
+<li>Do not cross out heavily in the photo you send; the AI reads exactly what you wrote, including mistakes, so it can mark your real spelling and grammar.</li>
+<li>Your photos are <b>deleted automatically after 24 hours</b>. The typed-out text and your results stay until you delete them.</li>
+</ul>
+<div class="row2">
+<figure class="h75"><img src="shots/fig-05-step3-typing.png"><figcaption>Step 3: type or paste your story. The counter helps you aim for 150 words or more.</figcaption></figure>
+<figure class="h75"><img src="shots/fig-06-step3-photos.png"><figcaption>Step 3 (alternative): add one photo per page, in order. Use the arrow to move a page earlier.</figcaption></figure>
+</div>
+<div class="row2">
+<figure class="h45"><img src="shots/fig-07-step4-send.png"><figcaption>Step 4: check the summary, then send. This uses 1 credit.</figcaption></figure>
+<figure class="h45"><img src="shots/fig-08-marking-in-progress.png"><figcaption>Marking in progress: each step ticks off as it finishes. You can leave the page.</figcaption></figure>
+</div>
+
+<h2 class="sec" id="p1-wait">3. While it is being marked</h2>
+<p>A progress screen shows the steps: reading your handwriting (photos only), marking your composition, and writing your model essay. It usually takes one to two minutes.</p>
+<ul>
+<li>You can keep the page open, or close it. Marking carries on in the background and the result will be waiting in <b>My compositions</b>.</li>
+<li>If the AI helper is busy you may see "trying again". That is normal.</li>
+<li>If marking cannot be finished, your <b>credit is returned automatically</b>.</li>
+<li>Your marks and feedback appear first. The model essay may take a little longer and fills in by itself.</li>
+</ul>
+<div class="note green"><b class="h">If your handwriting was hard to read</b>You will see <b>Check what we read</b>. Your photo is on one side and the text the AI read is on the other. Fix any wrong words (especially ones marked <b>[illegible]</b> or <b>[?]</b>), then tap <b>Looks right, mark it</b>. This makes sure you are marked on what you really wrote.</div>
+<figure class="h110"><img src="shots/fig-09-check-what-we-read.png"><figcaption>If your handwriting is hard to read, check the text beside your photo before it is marked.</figcaption></figure>
+
+<h2 class="sec pb" id="p1-results">4. Reading your results</h2>
+<p>Your results have four tabs, plus a fifth called <b>Teacher's marking</b> if your teacher added one.</p>
+<table>
+<tr><th style="width:28mm">Tab</th><th>What you will find</th></tr>
+<tr><td>Overview</td><td>Your total out of 36, your Content and Language &amp; Organisation scores and bands, the five area bars, the examiner's summary, and two quick checks: <b>Theme</b> (did your character really show the theme?) and <b>Picture</b> (was your picture <i>Integral</i>, <i>Incidental</i> or <i>Missing</i>?). A short <b>Maturity &amp; finesse</b> line points you to the full card.</td></tr>
+<tr><td>Your essay</td><td>Your writing with highlights. <b style="color:#e8590c">Orange</b> = a language fix (tense, spelling, grammar...). <b style="color:#1971c2">Blue</b> = a way to make it stronger (show, don't tell; word choice...). Tap a highlight to see the fix and why. Tap <b>I've fixed this</b> to tick it off. Use <b>All / Language / Craft</b> to filter.</td></tr>
+<tr><td>Feedback</td><td>For each of the five areas: <b>What you did well</b>, <b>Why this band</b> and <b>How to level up</b>. Then the <b>Maturity &amp; finesse</b> card, phrases that worked well, and "show, don't tell" rewrites.</td></tr>
+<tr><td>Model essay</td><td>A Band 5 story on the same topic. Tags show techniques (like <i>opening-hook</i> and <i>reflective-ending</i>). <b>Compare with my essay</b> puts the paragraphs side by side. A vocabulary bank and a note on how the same story can fit other themes come last.</td></tr>
+<tr><td>Teacher's marking</td><td>Only if your teacher added it. A second marking from another AI that your teacher ran for you. Compare it with the coach's marks: where they agree, you can trust the advice more; where they differ, talk to your teacher.</td></tr>
+</table>
+<figure class="h110"><img src="shots/fig-10-overview.png"><figcaption>Overview tab: your total, the two parts with their bands, the examiner's summary, your five areas and the quick checks, with a pointer to Maturity &amp; finesse.</figcaption></figure>
+<figure class="h110"><img src="shots/fig-11-your-essay.png"><figcaption>Your essay tab: orange means a language fix, blue means make it stronger. Tap a highlight to read the note, then tick it when you have fixed it.</figcaption></figure>
+<div class="row2">
+<figure class="h110"><img src="shots/fig-12-feedback.png"><figcaption>Feedback tab: what you did well, why this band and how to level up, for each area.</figcaption></figure>
+<figure class="h110"><img src="shots/fig-13-model-essay.png"><figcaption>Model essay tab: a Band 5 story on the same topic with the techniques labelled.</figcaption></figure>
+</div>
+
+<h2 class="sec" id="p1-maturity">Maturity &amp; finesse: write like a confident author</h2>
+<p>Many pupils think a better story means bigger words, longer descriptions and more twists. Examiners usually see the opposite: the strongest compositions feel <b>controlled and believable</b>. The <b>Maturity &amp; finesse</b> card (on the Feedback tab) shows you how yours reads on four things. It is <b>coaching only: it never changes your marks</b>.</p>
+<table>
+<tr><th style="width:32mm">Lens</th><th>The question it asks</th><th>Watch out for</th></tr>
+<tr><td>Language restraint</td><td>Do your words fit the moment? The <i>right</i> word beats the <i>biggest</i> word.</td><td>Big words that do not quite fit; piles of adjectives; three similes in a row; description that slows the story.</td></tr>
+<tr><td>Plot control</td><td>Is there one clear problem, one turning point and only a few characters?</td><td>Several crises; too many characters; kidnappings, sudden illness or accidents added for drama; lucky coincidences; endings that fix everything.</td></tr>
+<tr><td>Realism</td><td>Would real children and adults in Singapore talk and react like this?</td><td>Speeches that sound like a poster; a character who changes completely in one moment; feelings far too big for the event; "it was all a dream".</td></tr>
+<tr><td>Finesse</td><td>Do you trust the reader?</td><td>Naming every feeling; stating the lesson at the end; the same sentence length all the way through.</td></tr>
+</table>
+<p>Each lens is rated <b>Strong</b>, <b>Developing</b> or <b>Needs work</b>, always starting with something you did well. Under <b>In your story</b> you will see two to four short quotes from your own writing, each with a simpler, more natural rewrite. A <b>Try this next time</b> box gives you one habit to practise.</p>
+<table>
+<tr><th style="width:80mm">Instead of...</th><th>Try...</th></tr>
+<tr><td><i>A cacophony of ethereal despair engulfed her trembling soul.</i></td><td>Her hands went cold and she stared at the floor.</td></tr>
+<tr><td><i>I felt very embarrassed.</i></td><td>My cheeks burned and I wished the floor would swallow me up.</td></tr>
+<tr><td><i>"Brave people are not people who are not scared," said my brother.</i></td><td>"I was scared, but I still jumped," my brother had said after his first swimming lesson.</td></tr>
+<tr><td><i>From that day on, I was never scared again.</i></td><td>That night I read my speech once more, just for fun.</td></tr>
+</table>
+<div class="note purple"><b class="h">This does not mean "use only simple words"</b>A wide range of vocabulary is still rewarded when it is used well. The goal is <b>fit and control</b>: use a bigger word when it is exactly right, and keep the plain one when it is truer.</div>
+<figure class="h110"><img src="shots/fig-12b-maturity.png"><figcaption>The Maturity &amp; finesse card: four lenses, examples from your own story, and one habit to try next time.</figcaption></figure>
+
+<h2 class="sec pb" id="p1-progress">Redraft, earn XP and track your progress</h2>
+<p>The best writers improve a piece by rewriting it. The coach rewards exactly that. <b>XP is never given for high marks or long essays</b>: you earn it for finishing, redrafting, fixing mistakes and practising a habit.</p>
+<h3>Redraft a marked composition</h3>
+<ol>
+<li>Open a marked composition and scroll the <b>Overview</b> to <b>Make it better</b>. Tap <b>Redraft this composition</b>.</li>
+<li>Your composition appears in a box, with the list of <b>Things to fix</b> from the feedback. Improve it, then tap <b>Send my redraft</b>.</li>
+<li>You must change at least a few sentences; an unchanged piece is not accepted. Each composition can be redrafted <b>twice</b>. A redraft uses a credit unless your teacher has made redrafts free (the screen tells you which).</li>
+</ol>
+<div class="row2"><figure><img src="shots/fig-28-make-it-better.png"><figcaption>Make it better: redraft, and take on a habit.</figcaption></figure><figure><img src="shots/fig-30-xp-earned.png"><figcaption>After a redraft you see the XP you earned and any new badge.</figcaption></figure></div>
+<figure class="h75"><img src="shots/fig-29-redraft.png"><figcaption>The redraft screen: things to fix above, your text below.</figcaption></figure>
+<h3>How XP works</h3>
+<table>
+<tr><th style="width:62mm">What you do</th><th>XP</th></tr>
+<tr><td>Finish a marked composition</td><td>20</td></tr>
+<tr><td>Redraft a composition</td><td>30, plus 5 for each flagged error you fixed (up to 8)</td></tr>
+<tr><td>Show your habit in a later composition</td><td>25</td></tr>
+</table>
+<p>XP counts for <b>two pieces a day</b>, so writing many in one afternoon does not help. A fixed error means the wording the coach flagged is no longer in your redraft. Levels: Doodler, Sketcher, Storyteller, Wordsmith, Plot Planner, Scene Setter, Author, Master Author.</p>
+<h3>Your progress page</h3>
+<p>Tap the <b>Lv</b> button at the top, or <b>My progress</b> on the home screen.</p>
+<figure class="h75"><img src="shots/fig-26-progress.png"><figcaption>My progress: level, writing streak, and your habit challenge.</figcaption></figure>
+<ul>
+<li><b>Writing streak:</b> a composition or redraft in a week keeps it going. One missed week is forgiven now and then. You can <b>hide your streak</b> if you prefer.</li>
+<li><b>Habit challenge:</b> under <b>Make it better</b>, choose the skill and tap <b>Take this on</b>. Show it in your next composition (the skill is rated Strong, or better than before) to earn XP and the <i>Habit Keeper</i> badge.</li>
+<li><b>My skill map:</b> a spider chart of your nine skills. The further a point is from the centre, the higher the level (Bronze, Silver, Gold on the rings). A big, even shape means you are growing everywhere; a dent shows the skill to practise next.</li>
+<li><b>My skills:</b> nine skills (five marking areas and the four Maturity &amp; finesse skills), each Bronze, Silver or Gold. Bronze: you showed it once. Silver: strong in 2 of your last 3. Gold: strong in your last 4, over at least 3 weeks. Each tile tells you what to do next.</li>
+<li><b>Badges:</b> twelve to collect, such as Redrafter, Error Hunter, Plain and Precise, Theme on Show and Four-Week Streak.</li>
+</ul>
+<figure class="h60"><img src="shots/fig-27c-skill-map.png"><figcaption>My skill map: nine skills on one chart. Purple labels are the Maturity &amp; finesse skills.</figcaption></figure>
+<figure class="h75"><img src="shots/fig-27-skills.png"><figcaption>My skills: a level for each skill, and what to do next.</figcaption></figure>
+<figure class="h60"><img src="shots/fig-27b-badges.png"><figcaption>Badges: earned ones are marked, the rest show how to unlock them.</figcaption></figure>
+<div class="note green"><b class="h">Why no points for marks?</b>Marks come from an AI and can change a little each time. XP rewards what you control: finishing, redrafting and practising. Your marks are shown as a simple line of your own progress, never as a ranking against classmates. There is no class leaderboard.</div>
+
+<h2 class="sec" id="p1-bands">What the bands mean</h2>
+<table>
+<tr><th style="width:12mm">Band</th><th style="width:20mm">Marks (each part)</th><th>Content</th><th>Language &amp; Organisation</th></tr>
+<tr><td>5</td><td>16 - 18</td><td>Fully relevant; highly interesting and thoroughly developed</td><td>Accurate; wide range of vocabulary and structures; very good sequencing and linking</td></tr>
+<tr><td>4</td><td>13 - 15</td><td>Relevant; interesting and well developed</td><td>Mostly accurate; adequate range; good sequencing and linking</td></tr>
+<tr><td>3</td><td>9 - 12</td><td>Generally relevant; fairly interesting; sufficiently developed</td><td>Some accuracy; fairly adequate range; fairly good sequencing</td></tr>
+<tr><td>2</td><td>5 - 8</td><td>Some relevance; some attempt to be interesting; minimally developed</td><td>Varying accuracy (meaning generally clear); mostly simple vocabulary and structures</td></tr>
+<tr><td>1</td><td>1 - 4</td><td>A slight attempt at the topic and at developing it</td><td>A few correct uses; simple vocabulary; a slight attempt at organisation</td></tr>
+</table>
+<h3>Three common reasons for a lower mark</h3>
+<ul>
+<li><b>The theme was only a moral at the end.</b> The character must make a real choice that shows the theme during the story.</li>
+<li><b>A stranger solved the problem.</b> If a passer-by rescues your character, the examiner marks the story down. Let your character solve it.</li>
+<li><b>The picture was only mentioned.</b> Make your picture the turning point of the plot, not a decoration.</li>
+</ul>
+<div class="row3" style="justify-content:flex-start">
+<figure class="h90"><img src="shots/fig-14a-phone-overview.png"><figcaption>On a phone: the Overview with the teacher's banner.</figcaption></figure>
+<figure class="h90"><img src="shots/fig-14b-phone-note.png"><figcaption>A note in Your essay.</figcaption></figure>
+<figure class="h90"><img src="shots/fig-14c-phone-maturity.png"><figcaption>The Maturity &amp; finesse card.</figcaption></figure>
+</div>
+
+<h2 class="sec" id="p1-routine">5. A 15-minute routine to improve</h2>
+<ol>
+<li>Read the <b>Overview</b> and find your lowest-banded area.</li>
+<li>Open <b>Feedback</b> and read only <i>How to level up</i> for that area.</li>
+<li>Go to <b>Your essay</b> and tap each orange note. Fix it in your own book, then tap <i>I've fixed this</i>.</li>
+<li>Pick one blue note and rewrite that sentence in your own words using the suggestion as a model.</li>
+<li>Read the <b>Maturity &amp; finesse</b> card and copy its <i>Try this next time</i> habit onto a sticky note.</li>
+<li>Read the first two paragraphs of the <b>Model essay</b> with the techniques shown. Copy the <i>technique</i>, not the words.</li>
+<li>Next time, write a new story and use one new technique. Compare your two scores.</li>
+</ol>
+
+<h2 class="sec" id="p1-credits">6. Credits, printing and your privacy</h2>
+<table>
+<tr><th style="width:42mm">I want to...</th><th>How</th></tr>
+<tr><td>See my credits</td><td>The star button at the top shows your balance. Tap it for the credits page.</td></tr>
+<tr><td>Get more credits</td><td>Ask your teacher. Credits cannot be bought: your teacher adds credits to your account.</td></tr>
+<tr><td>Keep a copy of my results</td><td>On the results page tap <b>Print / save as PDF</b> and choose "Save as PDF" in the print window.</td></tr>
+<tr><td>Tell someone a mark looks wrong</td><td>Tap <b>Something doesn't look right?</b> and write a short note. Your teacher can see it.</td></tr>
+<tr><td>Delete one composition</td><td>Open it and tap <b>Delete this</b>. If it was not marked yet, your credit is returned.</td></tr>
+<tr><td>Delete everything</td><td><b>Account</b> then <b>Delete everything</b>. Type your password to confirm. This removes your account, compositions, photos and credits for good.</td></tr>
+</table>
+<p class="hint"><b>Tip for privacy:</b> try not to put real full names, addresses, school names or phone numbers inside your story. The AI reads your story text, but it is never given your name or email.</p>
+
+<h2 class="sec" id="p1-trouble">Pupil troubleshooting</h2>
+<table>
+<tr><th style="width:52mm">What happened</th><th>What to try</th></tr>
+<tr><td>The camera button is greyed out</td><td>Photo reading is not switched on yet. Type your composition instead and ask your teacher.</td></tr>
+<tr><td>"Your composition is very short"</td><td>Write at least 20 words to send it, and 150 words or more for a fair mark.</td></tr>
+<tr><td>"You need 1 credit"</td><td>You have no credits left. Please ask your teacher to add more.</td></tr>
+<tr><td>My photo would not upload</td><td>Check it is a photo or PDF under 8 MB. Try fewer or smaller pages and a steady connection.</td></tr>
+<tr><td>It is taking a long time</td><td>You can close the page. The result will appear in My compositions. If it fails, your credit comes back.</td></tr>
+<tr><td>I forgot my password</td><td>Ask your teacher to reset it for you. There is no automatic reset in this version.</td></tr>
+<tr><td>Marking could not be finished</td><td>Your credit has been returned. Try again in a few minutes.</td></tr>
+<tr><td>I redrafted but got no XP</td><td>XP is given for 2 pieces a day, and a redraft must change at least a few sentences. Flagged-error XP counts only errors whose wording is gone from your redraft.</td></tr>
+<tr><td>My streak is missing</td><td>You may have hidden it: open <b>My progress</b> and tap <b>Show my streak</b>.</td></tr>
+<tr><td>I cannot see Maturity &amp; finesse</td><td>Compositions marked before version 1.0 do not have it. Send a new composition to get it.</td></tr>
+<tr><td>Too many tries</td><td>Wait a few minutes. Sign-in and sending are limited to stop misuse.</td></tr>
+</table>
+</section>
+
+<!-- ======================= PART 2 ======================= -->
+<section class="part p2">
+<div class="banner"><div class="k">PART 2</div><div class="t">For teachers</div><div class="s">Use the coach to speed up feedback, not to replace your judgement</div></div>
+<h1>Part 2: Teachers</h1>
+<div class="note green"><b class="h">The teacher console</b>Teachers use the <b>teacher console</b>: tap <b>Teacher sign-in</b> on the sign-in page (username <b>palpatine</b> and the teacher password set by whoever installed the app). It is <b>one shared teacher login</b>. There are still <b>no class lists or separate teacher accounts</b>, and pupils sign in with their own accounts. You can read any pupil's composition in the console, and pupils can also print or save their results page as a PDF to show you.</div>
+
+<h2 class="sec" id="p2-good">What the coach is good for</h2>
+<ul>
+<li><b>Fast, specific first-draft feedback</b> on language errors, with a short rule for each, so pupils can self-correct before you mark.</li>
+<li><b>Teaching the PSLE rubric</b> in pupils' own words: five areas, five bands.</li>
+<li><b>Spotting patterns</b>: the tags (tense, spelling, dialogue punctuation, phrasal verb, word form, show-not-tell, sentence variety, word choice, pacing) show what a pupil keeps getting wrong.</li>
+<li><b>Coaching maturity and finesse</b>: a separate, unscored section that nudges pupils away from big-word, over-described, over-plotted writing towards control and realism.</li>
+<li><b>Showing what Band 5 looks like</b> through the model essay with techniques labelled.</li>
+<li><b>Extra practice at home</b> when you cannot mark everything.</li>
+</ul>
+<p>What it is not: an official mark, a replacement for your own marking, or a plagiarism or authorship checker.</p>
+
+<h2 class="sec" id="p2-how">How the marking works</h2>
+<p>The AI is asked to act as a PSLE Continuous Writing examiner using the 36-mark rubric. It first runs four checks, then scores:</p>
+<table>
+<tr><th style="width:30mm">Check</th><th>What it looks for</th><th style="width:44mm">Effect on the mark</th></tr>
+<tr><td>Theme litmus test</td><td>In one sentence, how did the character <i>actually</i> show the theme? A <b>relevance trap</b> is flagged if a convenient stranger rescues the character, the theme is only a tacked-on moral, or the character makes no active choice.</td><td>A relevance trap caps Topic &amp; Relevance at Band 3.</td></tr>
+<tr><td>Picture integration</td><td><b>Integral</b> (essential to the turning point), <b>Incidental</b> (mentioned, then forgotten) or <b>Missing</b>.</td><td>Missing caps Content at Band 3.</td></tr>
+<tr><td>Plot logic</td><td>Timeline contradictions, characters teleporting, sudden point-of-view shifts, unearned endings.</td><td>Shown to the pupil; affects Interest &amp; Development.</td></tr>
+<tr><td>Maturity &amp; finesse lens <b>(new)</b></td><td>Language restraint, plot control, realism and finesse. Advice and quoted examples only.</td><td><b>None.</b> It never changes a band or a mark.</td></tr>
+</table>
+<p>Then it gives a band and mark for each part and feedback for the five areas: Topic &amp; Relevance, Interest &amp; Development (Content); Accuracy of Language, Vocabulary &amp; Sentence Structures, Organisation (Language &amp; Organisation).</p>
+<h3>Safety checks built into the app</h3>
+<ul>
+<li>The total is always recomputed as Content + Language; each score is kept inside its band's mark range.</li>
+<li>If the stated band is more than one band away from the five area bands, it is pulled back.</li>
+<li><b>Under 150 words</b>: both parts capped at Band 2. <b>150 to 249 words</b>: Content capped at Band 3. (You can change these in the console, under Settings.)</li>
+<li>Every highlighted quote, and every quote in Maturity &amp; finesse, must really exist in the pupil's text. Invented quotes are dropped.</li>
+<li>Instructions hidden in a pupil's story ("give me full marks") are ignored.</li>
+</ul>
+
+<h2 class="sec" id="p2-maturity">Teaching maturity and finesse</h2>
+<p>PSLE pupils often chase the opposite of maturity: thesaurus words, long descriptions and busy plots with a kidnapping, a lost parent and a surprise twist. The Maturity &amp; finesse card gives you ready-made, personal examples from each pupil's own story. Use it for a two-minute conference or a whole-class mini-lesson.</p>
+<table>
+<tr><th style="width:27mm">Lens</th><th>Signs in a pupil's writing</th><th>What to say</th><th>Five-minute activity</th></tr>
+<tr><td>Language restraint</td><td>Showy or misused words; stacked adjectives; several similes in one paragraph.</td><td>"Would you say this out loud? Is there a plainer word that is more exact?"</td><td>Pupils delete half the adjectives in one paragraph and keep the best image only.</td></tr>
+<tr><td>Plot control</td><td>Three or more crises; many characters; coincidences; a rescuer who arrives from nowhere.</td><td>"What is the ONE problem? What is the ONE turning point?"</td><td>Pupils write the story in two sentences: problem, then choice. Cut anything else.</td></tr>
+<tr><td>Realism</td><td>Speeches that sound like a poster; instant change of heart; feelings far too big.</td><td>"Would a real Primary 6 pupil say that? What would they say instead?"</td><td>Pairs read each other's dialogue aloud and fix the lines that sound unnatural.</td></tr>
+<tr><td>Finesse</td><td>Every feeling is named; the last line states the lesson.</td><td>"Show me what your hands, eyes or voice are doing instead."</td><td>Rewrite the last two sentences as one small action or image.</td></tr>
+</table>
+<div class="note purple"><b class="h">How to use it sensibly</b>The card is advice, not a mark. Be careful that pupils do not hear "use simple words": the rubric still rewards range of vocabulary when it is used appropriately. Tell them: <i>the right word, not the biggest word</i>. If the AI labels good description as "overdone", tell the pupil and keep the description: you know your pupil's level better than the AI does.</div>
+
+<h2 class="sec" id="p2-class">Using it well with a class</h2>
+<table>
+<tr><th style="width:34mm">When</th><th>Suggested routine</th></tr>
+<tr><td>Before writing</td><td>Teach the rubric and the three checks. Tell pupils: the character must <i>choose</i> to show the theme; do not use a rescuing stranger; make the picture the turning point. Add the maturity idea: one problem, believable people, the right word.</td></tr>
+<tr><td>Writing</td><td>Pupils write on foolscap as in the exam, or type on school devices. Each pupil needs <b>their own account and 1 credit</b>.</td></tr>
+<tr><td>Sending</td><td>Handwritten: one photo per page (up to 4), well lit. Typed: paste or type, then send. Shared devices: pupils must tap <b>Sign out</b> when done.</td></tr>
+<tr><td>Marking (1 to 2 min)</td><td>Pupils can leave the page open or come back later via <b>My compositions</b>.</td></tr>
+<tr><td>Review (10 to 15 min)</td><td>Pupils follow the 15-minute routine in Part 1: lowest area, orange fixes, one blue rewrite, the maturity habit, model essay technique.</td></tr>
+<tr><td>Conferencing</td><td>Pupils print or save the results as PDF. Use the Overview, the error tags and the Maturity &amp; finesse card for a two-minute one-to-one. Compare the AI's band with your own.</td></tr>
+<tr><td>Whole-class follow-up</td><td>Collect the most common tags and teach a mini-lesson (for example dialogue punctuation, tense consistency, or "plain and exact"). Ask pupils to rewrite one tagged paragraph and send it in again.</td></tr>
+</table>
+
+<h2 class="sec" id="p2-console">Using the teacher console</h2>
+<table>
+<tr><th style="width:42mm">I want to...</th><th>How</th></tr>
+<tr><td>Sign in</td><td>Sign-in page, <b>Teacher sign-in</b>, username <b>palpatine</b> and the teacher password. The session lasts 6 hours.</td></tr>
+<tr><td>Find a pupil's composition</td><td><b>Compositions</b> tab: filter by status, or search by the pupil's email or topic, then tap <b>Open</b>. You see the score, which AI marked it and the pupil's text.</td></tr>
+<tr><td>Give a pupil more credits</td><td><b>Users</b>, search, <b>± credits</b>. Enter a number (a minus sign takes credits away) and a short note. Credits cannot be bought.</td></tr>
+<tr><td>Help a pupil who forgot their password</td><td><b>Users</b>, then <b>Reset password</b>. Tell the pupil the new password.</td></tr>
+<tr><td>Add or change a topic</td><td><b>Topics</b>: title, tags and up to three pictures. For each picture, upload the real picture (left) and type a description (right). <b>Switch off</b> hides a topic. See "Adding topics and pictures" below.</td></tr>
+<tr><td>See marking concerns from pupils</td><td><b>Concerns</b> tab. Open the composition, then mark the concern <b>Resolved</b>.</td></tr>
+<tr><td>Retry a marking that failed</td><td><b>Compositions</b>, <b>Open</b>, <b>Retry marking</b>. It is free for the pupil.</td></tr>
+</table>
+<div class="row2">
+<figure class="h45"><img src="shots/fig-15-teacher-signin.png"><figcaption>Teacher sign-in: the username and the teacher password.</figcaption></figure>
+<figure class="h45"><img src="shots/fig-16-console-overview.png"><figcaption>The teacher console opens on the Overview.</figcaption></figure>
+</div>
+<figure class="h90"><img src="shots/fig-17-console-compositions.png"><figcaption>Compositions: search, then Open to see the score, which AI marked it, the pupil's text and the external-marking form.</figcaption></figure>
+<div class="row2">
+<figure class="h75"><img src="shots/fig-18-console-users.png"><figcaption>Users: add or remove credits, or reset a password.</figcaption></figure>
+<figure class="h75"><img src="shots/fig-19b-new-topic.png"><figcaption>A new topic: each picture has an empty box on the left for the picture and a description on the right.</figcaption></figure>
+</div>
+
+<figure class="h75"><img src="shots/fig-43-class-overview.png"><figcaption>The Overview tab opens with Class at a glance.</figcaption></figure>
+<h2 class="sec" id="p2-look">Dark mode, the sidebar, the projector and printing</h2>
+<table>
+<tr><th style="width:42mm">Feature</th><th>How it works</th></tr>
+<tr><td>Light, Dark or Auto</td><td>The button at the top right cycles <b>Auto, Light, Dark</b>. It is remembered on that device only. Auto follows the device setting. Colours were checked for readable contrast in both themes.</td></tr>
+<tr><td>Left sidebar</td><td>On a screen about 1024 pixels wide or more, the console sections (Overview to Settings) are listed down the left and the content gets more room. On a tablet or phone you see the usual tabs.</td></tr>
+<tr><td>Present on the projector</td><td><b>Analytics</b>, then <b>Present</b>: larger text, wider tables and <b>pupil emails hidden</b>, so the class can look at the growth and weak-spot charts. Press <b>Present</b> again to switch off.</td></tr>
+<tr><td>Printing</td><td>Printing from the console or a result hides the sidebar and buttons and keeps table rows together.</td></tr>
+<tr><td>Keyboard and screen readers</td><td>A <b>Skip to main content</b> link appears when you press Tab, focus is clearly outlined, and every button and the skill map have text labels.</td></tr>
+</table>
+<div class="row2">
+<figure class="h75"><img src="shots/fig-40-console-desktop-light.png"><figcaption>The console on a computer, light theme, with the sidebar.</figcaption></figure>
+<figure class="h75"><img src="shots/fig-41-console-desktop-dark.png"><figcaption>The same screen in dark mode.</figcaption></figure>
+</div>
+
+<h2 class="sec" id="p2-topics">Adding topics and pictures</h2>
+<p>Each topic has up to three pictures, just like the real paper. For every picture there is a box with the heading <b>Picture 1</b> (or 2, or 3), <b>the picture itself on the left</b> and <b>its description on the right</b>.</p>
+<ol>
+<li>Open <b>Topics</b> and tap <b>+ New topic</b> (or find an existing topic to edit). Type the title and tags.</li>
+<li>In <b>Picture 1</b>, tap <b>Upload picture</b> and choose the image (JPEG, PNG or WebP, up to 3 MB; larger pictures are shrunk for you). It appears in the box on the left. <b>Replace picture</b> swaps it; <b>Remove picture</b> clears the box.</li>
+<li>On the right, type the <b>description</b>: what the picture shows, in a sentence or two. The description is required for every picture.</li>
+<li>Repeat for Pictures 2 and 3 (you can leave unused boxes empty), keep <b>Shown to users</b> ticked, then tap <b>Save</b>. Pictures are only kept once you tap Save.</li>
+</ol>
+<div class="note"><b class="h">Why the description still matters</b>The AI marks from the <b>description</b>, not from the picture, so write it carefully: who is in the picture, where they are and what is happening. Pupils see the picture and the description side by side; the external-AI prompt includes the description only. A topic can still work with descriptions only (a box with no picture simply shows the description).</div>
+<div class="note grey"><b class="h">Pictures and permission</b>Only upload pictures your school has the right to use. Pictures are shown only to signed-in pupils and teachers. They are kept until you replace or remove them, unlike handwriting photos, which are deleted after 24 hours.</div>
+<figure class="h110"><img src="shots/fig-19-console-topics.png"><figcaption>A finished topic: for each picture, the picture on the left and its description on the right.</figcaption></figure>
+
+<h2 class="sec pb" id="p2-analytics">Analytics: growth, class weak spots and engagement</h2>
+<p>The <b>Analytics</b> tab turns the marked compositions you already have into three views. Nothing is typed in; it is worked out from the marking, so <b>old compositions count from day one</b>. A <b>Export CSV</b> button downloads the pupil table for a spreadsheet.</p>
+<div class="note"><b class="h">Read these as pointers, not statistics</b>A class of 30 to 40 pupils is small, and AI marks can move a little between runs. Use the tab to decide <b>who to talk to</b> and <b>what to teach next</b>, never to rank or grade pupils.</div>
+<h3>Growth</h3>
+<figure class="h90"><img src="shots/fig-31-analytics-growth.png"><figcaption>Growth: each pupil's mini skill map, pieces, redrafts, first and latest mark, level, streak, badges and most common errors.</figcaption></figure>
+<ul>
+<li><b>flat</b> means the last three pieces did not improve; <b>quiet</b> means nothing marked for three weeks or more. Both are prompts for a chat.</li>
+<li>Beside each name is a <b>mini skill map</b>: a tiny spider chart of the pupil's nine skills, so you can see the shape of the whole class at a glance. <b>Tap a mini map</b> (or the pupil's name) to open that pupil's profile with the full skill map, the nine skill levels, badges and a growth line. <b>Back to Analytics</b> returns to the table; <b>Open their compositions</b> jumps to their pieces.</li>
+<li><b>Does redrafting help?</b> shows the average change in mark and the flagged errors fixed per redraft.</li>
+</ul>
+<figure class="h110"><img src="shots/fig-34-pupil-profile.png"><figcaption>A pupil's profile, opened from the mini skill map: the full skill map, skill levels, badges and growth.</figcaption></figure>
+<h3>Class weak spots</h3>
+<figure class="h90"><img src="shots/fig-32-analytics-weak.png"><figcaption>Class weak spots: common errors, average band per area, the four Maturity &amp; finesse skills, theme and picture use, and results by topic.</figcaption></figure>
+<p>Use it to plan the next lesson. If <b>Tense</b> tops the list, teach tense; if many pupils are <b>Needs work</b> in Plot control, run a lesson on one problem and one turning point. <b>Theme problems</b> counts pieces with a relevance trap or a weak theme test. The Maturity &amp; finesse figures are coaching only, like the card itself.</p>
+<h3>Engagement</h3>
+<figure class="h110"><img src="shots/fig-33-analytics-engagement.png"><figcaption>Engagement: writing per week, where pupils drop off in the new-composition steps, badges earned, and a before-and-after reward check.</figcaption></figure>
+<ul>
+<li><b>Where pupils drop off</b> counts visits to each of the four steps. Only the step number is recorded, never what was written.</li>
+<li><b>Do the rewards change behaviour?</b> compares each pupil's writing in the four weeks before and after their first skill badge. It shows a correlation only; it cannot show that a badge caused the change.</li>
+<li>Pupils can see their own XP, badges and skills. Teachers see the same in <b>View</b>, so tell pupils this when you introduce the game.</li>
+</ul>
+<h3>Using the game well</h3>
+<ul>
+<li>Praise <b>redrafts and fixed errors</b> in class, not levels. A pupil on Level 2 who redrafts is doing better than a Level 6 who never does.</li>
+<li>Pupils can <b>hide their streak</b>; never pressure anyone to keep it.</li>
+<li>If a pupil's marks fall but their XP rises, that is fine: they are practising. Check the feedback together.</li>
+</ul>
+
+<h2 class="sec" id="p2-external">A second marking from an external AI</h2>
+<p>You can have a <b>separate AI chat</b> (for example ChatGPT, Claude or Gemini) mark a composition <b>the same way the coach does</b>, and add that marking for the pupil to read. Use it for a second opinion, for a composition the coach could not mark, or while you check how closely the coach agrees with your own marking.</p>
+<ol>
+<li>Open <b>Compositions</b> and <b>Open</b> the pupil's composition.</li>
+<li>Tap <b>Copy prompt + this composition</b>. If your browser cannot copy by itself, a box appears: select all and copy.</li>
+<li>Open a <b>new chat</b> in the external AI (use its strongest model, and a new chat for each pupil). Paste and send.</li>
+<li>Wait for the reply. Like the coach, it has all the sections (score overview, area feedback, Maturity &amp; finesse, the error log and the model composition) and ends with a <b>FINAL MARKS</b> line. Check that line is there and that the numbers add up.</li>
+<li>Copy the whole reply and paste it into <b>Paste the external AI's marking</b> on the composition.</li>
+<li>Type which AI it was. Enter the <b>Total</b>, <b>Content</b> and <b>Language &amp; Organisation</b> scores if you wish (leave Total empty and it is worked out from the other two).</li>
+<li>Leave <b>Share with the pupil</b> ticked to publish it, or untick it to keep it private while you review. Tap <b>Save marking</b>. <b>Remove</b> takes it away again.</li>
+</ol>
+<p>The pupil sees a <b>Teacher's marking</b> tab on their results (and a banner on the Overview and a label in their list). If the coach could not mark the composition at all, the pupil still sees your marking next to their own text. Adding an external marking costs the pupil no credit. For work that is not in the app, open the <b>External AI</b> tab, copy the prompt and then the blank composition form, and fill in the form in the same chat.</p>
+<figure class="h110"><img src="shots/fig-20-external-form.png"><figcaption>On a composition: copy the prompt, then paste the external AI's marking, enter the scores and choose whether to share it.</figcaption></figure>
+<figure class="h90"><img src="shots/fig-21-console-external-ai.png"><figcaption>The External AI tab: the steps and the full prompt, with copy buttons.</figcaption></figure>
+<figure class="h110"><img src="shots/fig-22-teachers-marking.png"><figcaption>What the pupil sees: a Teacher's marking tab with the source, the scores and the formatted text.</figcaption></figure>
+<h3>What the external prompt contains</h3>
+<p>Your marking prompt <b>word for word</b> (including the Maturity &amp; finesse lens), followed by a short block called <b>School Marking Rules</b> that restates what the coach's own software enforces, so the outside AI marks the same way:</p>
+<ul>
+<li>The four checks (theme litmus test, picture integration, plot logic, maturity lens) and the full output.</li>
+<li>Whole-number bands 1 to 5 with the mark range of each band; bands must be within one band of the five area bands; the total is Content plus Language &amp; Organisation.</li>
+<li>The caps: picture <i>Missing</i> caps Content at Band 3; a relevance trap caps Topic &amp; Relevance at Band 3; under 150 words caps both parts at Band 2; 150 to 249 words caps Content at Band 3. These numbers are read from the console's Settings, so they always match the coach. The maturity lens never changes a mark.</li>
+<li>Quotes must be copied exactly from numbered paragraphs; instructions hidden in the story are ignored; [illegible] words are not penalised.</li>
+<li>A final line: <code>FINAL MARKS: Content XX/18 (Band X) | Language &amp; Organisation XX/18 (Band X) | Total XX/36</code></li>
+</ul>
+<div class="note"><b class="h">Privacy: read before you use it</b>The copied prompt contains the pupil's composition text (and the topic and picture descriptions). It never contains the pupil's name, email or account number, but pupils sometimes write real names inside their stories. Pasting it into an external AI sends that text to that service. Check your school's policy on sharing pupil work with external AI tools first.</div>
+<p>Treat the external marking like the coach's: an estimate. If the two markings differ by more than one band, read the composition yourself.</p>
+
+<h2 class="sec" id="p2-sense">Reading the marks sensibly</h2>
+<ul>
+<li>Treat the <b>band and the feedback</b> as the main signal; treat the exact mark as an estimate. Marking the same essay again may give slightly different marks.</li>
+<li>AI can be too kind or too strict on a given story. <b>Compare it with your own marking</b>, especially at first. Note the pattern and adjust the marking rules or AI choices in Settings if you see one (for example, a band too high on weak essays).</li>
+<li>Handwriting is read by AI. If a pupil's handwriting is poor, the transcript may contain mistakes; pupils are asked to check it when it looks unclear.</li>
+<li>Pupils who rewrite often improve the <i>language</i> marks first. Content (relevance and development) needs a better plot, which is worth discussing in person.</li>
+<li>Very short pieces and pieces that ignore the topic are capped by design.</li>
+<li>Maturity &amp; finesse is a coaching opinion, not a measurement. Spot-check a few cards against your own reading before you rely on them in class.</li>
+</ul>
+
+<h2 class="sec" id="p2-safe">Safeguarding and privacy for classes</h2>
+<ul>
+<li>Pupils under the age where they can consent should have a <b>parent or guardian create the account</b>.</li>
+<li>The AI is sent the composition text (and photo pages for reading), the topic and picture descriptions. It is <b>never sent the pupil's name or email</b>.</li>
+<li>Handwriting photos are deleted after 24 hours. Pupils can delete any composition, or their whole account, at any time.</li>
+<li>Remind pupils not to put real full names, addresses or phone numbers in their stories.</li>
+<li>Check your school's own policy on AI tools and parental consent before using the coach in class.</li>
+</ul>
+<h3>Teacher quick answers</h3>
+<table>
+<tr><th style="width:55mm">Question</th><th>Answer</th></tr>
+<tr><td>Can I see my pupils' results?</td><td>Yes. Teacher console, then Compositions: search by the pupil's email or the topic and tap Open. Pupils can also print or save their results as a PDF.</td></tr>
+<tr><td>Can I set my own topic?</td><td>Pupils can type their own topic. In the console, Topics lets you add topics with picture descriptions for everyone.</td></tr>
+<tr><td>Can I add credits for a pupil?</td><td>Yes. Console, Users, then "± credits". Credits cannot be bought.</td></tr>
+<tr><td>A mark looks wrong</td><td>Ask the pupil to tap "Something doesn't look right?" (you will see it under Concerns), or add your own second marking (see above).</td></tr>
+<tr><td>Does Maturity &amp; finesse change the mark?</td><td>No. It is coaching only. The bands, scores and caps work exactly as before.</td></tr>
+<tr><td>A pupil forgot their password</td><td>Console, Users, then Reset password (there is no automatic reset yet).</td></tr>
+</table>
+</section>
+
+<!-- ======================= PART 3 ======================= -->
+<section class="part p3">
+<div class="banner"><div class="k">PART 3</div><div class="t">For admins</div><div class="s">Set up, run and look after the coach</div></div>
+<h1>Part 3: Admins</h1>
+
+<h2 class="sec" id="p3-does">What the admin does</h2>
+<ul>
+<li>Set the app up once (storage, keys, admin password) and deploy it.</li>
+<li>Give credits, reset passwords, edit topics and settings (the same teacher console that teachers use).</li>
+<li>Check that marking is healthy (AI health, stuck or failed compositions) and answer marking concerns.</li>
+<li>Look after privacy: 24-hour photo deletion and requests to delete data.</li>
+</ul>
+<p>The app is one Cloudflare Worker with a D1 database, a KV store (sign-in sessions and limits) and an R2 bucket (handwriting photos). It needs the <b>Workers Paid</b> plan.</p>
+
+<h2 class="sec" id="p3-setup">First-time set-up</h2>
+<p>You need Node 20 or newer, a Cloudflare account on the Workers Paid plan, and a Gemini API key (the only AI that can read handwriting). Open a terminal in the project folder and run:</p>
+<pre>npm install
+
+# 1. storage (paste the ids it prints into wrangler.toml)
+npx wrangler d1 create psle-coach
+npx wrangler kv namespace create PSLE_DATA
+npx wrangler r2 bucket create psle-coach-uploads
+npx wrangler d1 execute psle-coach --remote --file=schema.sql</pre>
+<p><b>Photo safety net.</b> In the Cloudflare dashboard open R2, then <i>psle-coach-uploads</i>, then Settings, then Object lifecycle rules, and add: delete objects after <b>1 day</b> for the prefix <b>uploads/</b> <b>only</b>. Do not apply the rule to the whole bucket: topic pictures live under <b>topics/</b> and must be kept. The scheduled job also deletes photos, but the rule is a second guard.</p>
+<p>Set the admin password and the AI keys:</p>
+<pre>npx wrangler d1 execute psle-coach --remote --command="INSERT INTO config (key,value)
+VALUES ('admin_password','choose-a-long-password')
+ON CONFLICT(key) DO UPDATE SET value=excluded.value"
+
+npx wrangler secret put GEMINI_API_KEY      # needed for handwriting
+npx wrangler secret put GROQ_API_KEY        # optional; also GEMINI_API_KEY_2, GROQ_API_KEY_2,
+                                            # OPENROUTER_API_KEY, OPENROUTER_API_KEY_2
+
+npm test          # optional quick check
+npm run deploy</pre>
+<p class="hint">Open the Worker address. The password is stored in plain text only until the first successful teacher sign-in, when the app replaces it with a secure hash. To change the admin password later, run the same command with a new one.</p>
+
+<h2 class="sec" id="p3-signin">Signing in to the teacher console</h2>
+<p>On the sign-in page tap the small <b>Teacher sign-in</b> button. Username: <b>palpatine</b>. Password: the one you set. The session lasts 6 hours. After 8 wrong tries in 15 minutes the page asks you to wait. Teachers and admins use the same console.</p>
+
+<h2 class="sec" id="p3-tabs">The teacher console tabs</h2>
+<table>
+<tr><th style="width:30mm">Tab</th><th>What it does</th></tr>
+<tr><td>Overview</td><td><b>Class at a glance</b> at the top: how many pupils wrote in the last 3 weeks, pieces marked this week, the class average, the redraft rate, pupils who may need a conversation (tap a name to open their skill map), what to teach next and a weekly bar chart. Below it is the system status: users, compositions by status, credits pupils still hold, open concerns, whether handwriting reading is on and which AI services are connected.</td></tr>
+<tr><td>Compositions</td><td>Search by status, email or topic. <b>Open</b> shows the status, tries, which AI marked it, the prompt version, any guard-rail notes, the score and the pupil's text. <b>Retry marking</b> restarts a failed or stuck composition (free for the user). The <b>External AI marking</b> form is here too.</td></tr>
+<tr><td>Users</td><td>Search by name or email. <b>± credits</b> adds or removes credits (with a note). <b>Reset password</b> sets a new password for a user who is locked out.</td></tr>
+<tr><td>Topics</td><td>Edit a topic's title, tags and up to three pictures: the <b>picture</b> on the left and its <b>description</b> (what the AI is told it shows) on the right. Add new topics. <b>Switch off</b> hides a topic from users without deleting past compositions.</td></tr>
+<tr><td>Analytics</td><td>Growth, class weak spots and engagement, plus <b>Export CSV</b>. See "Analytics" in Part 2.</td></tr>
+<tr><td>Concerns</td><td>Marking concerns sent by users. Open the composition, then mark the concern <b>Resolved</b>.</td></tr>
+<tr><td>External AI</td><td>The marking prompt for a separate AI (your prompt word for word plus the school rules), with copy buttons and step-by-step instructions.</td></tr>
+<tr><td>AI health</td><td>Which provider marked compositions in the last 24 hours and 7 days, calls that worked or failed, and why they failed (rate limit, overloaded, timeout...).</td></tr>
+<tr><td>Settings</td><td>Free credits at sign-up; the marking rules; the AI models and which providers may be used.</td></tr>
+</table>
+<h3>Settings in detail</h3>
+<table>
+<tr><th style="width:44mm">Setting</th><th>Notes</th></tr>
+<tr><td>Free credits at sign-up</td><td>0 to 50. Default 1.</td></tr>
+<tr><td>Allow redrafts</td><td>A tick box, <b>on</b> by default. Untick it to switch redrafts off for everyone: the Redraft button disappears and the server refuses redrafts. Existing redrafts, XP and badges are kept, and new compositions work as normal. Tick it again to bring redrafts back.</td></tr>
+<tr><td>A redraft costs</td><td><b>1 credit</b> (default, the same as a new composition) or <b>Free</b>. Free redrafts still use AI marking, so they cost you AI calls; each composition can be redrafted at most twice either way.</td></tr>
+<tr><td>Word caps</td><td>Under <b>150</b> words: both parts capped at Band 2. Under <b>250</b>: Content capped at Band 3. Also the smallest (20) and largest (1,200) composition accepted.</td></tr>
+<tr><td>Gemini / Groq / OpenRouter model</td><td>Model names. OpenRouter is limited to free models. Gemini also reads handwriting.</td></tr>
+<tr><td>Provider tick-boxes</td><td>Marking tries providers in order Gemini, Groq, OpenRouter, Workers AI and moves on if one fails. Untick weaker providers if marks look too generous or inconsistent. At least one must stay on.</td></tr>
+</table>
+<figure class="w80"><img src="shots/fig-23-settings-credits.png"><figcaption>Settings: free sign-up credits and the marking rules.</figcaption></figure>
+<figure class="w80"><img src="shots/fig-24-settings-ai.png"><figcaption>Settings: the AI models, and which providers may mark.</figcaption></figure>
+<figure class="h60"><img src="shots/fig-25-ai-health.png"><figcaption>AI health: which provider marked compositions, and why any calls failed.</figcaption></figure>
+
+<h2 class="sec" id="p3-status">Following a composition: statuses</h2>
+<table>
+<tr><th style="width:26mm">Status</th><th>Meaning</th><th style="width:60mm">What to do</th></tr>
+<tr><td>uploaded</td><td>Created but not sent for marking (no credit used).</td><td>Nothing. Drafts older than a day are removed.</td></tr>
+<tr><td>queued</td><td>Credit reserved, waiting to start.</td><td>Nothing; it starts within seconds.</td></tr>
+<tr><td>ocr</td><td>Reading handwriting.</td><td>Nothing.</td></tr>
+<tr><td>needs_review</td><td>Handwriting was hard to read; waiting for the pupil to check the text.</td><td>Nothing. The pupil confirms or deletes (credit returned).</td></tr>
+<tr><td>grading</td><td>Being marked.</td><td>If stuck for more than a few minutes, check AI health.</td></tr>
+<tr><td>modelling</td><td>Writing the model essay. The grade is already visible.</td><td>Nothing. If it fails twice the pupil still gets the grade.</td></tr>
+<tr><td>complete</td><td>Done.</td><td>Nothing.</td></tr>
+<tr><td>failed</td><td>Every attempt failed, or it timed out. Credit refunded once.</td><td>Use <b>Retry marking</b> once the cause is fixed.</td></tr>
+</table>
+
+<h2 class="sec" id="p3-credits">Credits explained</h2>
+<table>
+<tr><th style="width:40mm">Ledger entry</th><th>When it happens</th></tr>
+<tr><td>signup_bonus</td><td>On account creation (once).</td></tr>
+<tr><td>reserve (-1)</td><td>When a pupil sends a composition for marking, or a redraft (unless redrafts are set to Free, when a redraft makes no entry at all).</td></tr>
+<tr><td>refund (+1)</td><td>Once, if marking fails, times out, or the composition is deleted before it is graded.</td></tr>
+<tr><td>admin_adjust (±n)</td><td>When you change a balance in Users.</td></tr>
+</table>
+<p class="hint">Credits cannot be bought: they come only from the sign-up bonus and from you. A balance is the total of a user's ledger entries. Double-tapping Send cannot charge twice. A retry after a failure is free because the credit was already refunded.</p>
+
+<h2 class="sec" id="p3-auto">What runs by itself</h2>
+<p>A scheduled job runs <b>every 10 minutes</b>. It: (1) deletes handwriting photos past their 24 hours; (2) finishes any marking left half-done when a pupil closed the page (all stages, two compositions per run); (3) removes drafts never sent after a day; (4) fails and refunds anything stuck for a day; (5) tidies statistics older than 35 days.</p>
+
+<h2 class="sec" id="p3-privacy">Privacy and data requests</h2>
+<ul>
+<li><b>Stored:</b> account (name, email, password hash, consent time), compositions and results (including the Maturity &amp; finesse feedback), credit history, concerns. Handwriting photos for 24 hours at most. Topic pictures uploaded by teachers are kept until replaced or removed (an upload that is never saved is removed by the scheduled job after a day).</li>
+<li><b>Sent to AI providers:</b> topic, picture descriptions, composition text, and photo pages for reading. No names, emails or account ids.</li>
+<li><b>Deleting data:</b> users can delete compositions or their account themselves. Check each AI provider's terms on data use (some free tiers may use inputs to improve their models). Have your privacy notice reviewed; this guide is not legal advice.</li>
+<li><b>External AI marking:</b> if a teacher copies a composition into an outside AI, that text goes to that service. The prompt holds no names, emails or account ids, but stories can contain names. Set a school rule for when it may be used.</li>
+<li><b>Limits that protect the service:</b> 10 sign-up attempts per hour per connection, 10 sign-in tries per 15 minutes, 20 compositions per hour per user.</li>
+</ul>
+
+<div class="note"><b class="h">What the game stores</b>Habit challenges (the skill, the sentence, when it was met), each pupil's "hide streak" choice, a redraft link on compositions, and a small log of <b>wizard step numbers</b> with a random visit id for the drop-off chart. XP, levels, streaks, badges and skills are <b>worked out when viewed</b> from the marked compositions, so they are never out of step with them. Deleting an account deletes its habits and step log too.</div>
+<h2 class="sec" id="p3-calibrate">Calibrate before you charge</h2>
+<ol>
+<li>Run 10 to 20 compositions you have already marked yourself.</li>
+<li>Compare totals, bands and the Theme/Picture checks in the console under Compositions. The external-AI prompt gives you a second opinion to compare against.</li>
+<li>Read the <b>Maturity &amp; finesse</b> cards on a mix of stories: some ornate and over-plotted, some plain and believable. Check that ornate stories are flagged and that good description is not wrongly called "overdone".</li>
+<li>If the AI is too generous or strict: put your strongest model first, switch off weaker providers, adjust the word caps, or refine the grading prompt (<code>prompts/grading-prompt.md</code>, then raise <code>PROMPT_VERSION</code> in <code>src/grading.js</code> and redeploy).</li>
+<li>Repeat until the marks are close enough to yours to give pupils confidence. Only then consider letting Maturity &amp; finesse influence a band (for example capping Vocabulary &amp; Sentence Structures at Band 4 when Language restraint is "Needs work"). In version 1.0 it never does.</li>
+</ol>
+
+<h2 class="sec" id="p3-trouble">Troubleshooting for admins</h2>
+<table>
+<tr><th style="width:50mm">Problem</th><th>Likely cause and fix</th></tr>
+<tr><td>Photo button greyed out for everyone</td><td>No Gemini key. Set <code>GEMINI_API_KEY</code> and redeploy. Overview shows "Handwriting reading: OFF".</td></tr>
+<tr><td>Teacher sign-in says no password is set up</td><td>Run the admin password command in the set-up section.</td></tr>
+<tr><td>Compositions keep retrying then fail</td><td>Open AI health. Look for auth errors (bad key), rate limits (add a second key or a paid plan) or model-not-found (fix the model name in Settings).</td></tr>
+<tr><td>Marks look too high or inconsistent</td><td>Switch off weaker providers, use a stronger Gemini model, then calibrate.</td></tr>
+<tr><td>Analytics or Progress shows nothing</td><td>They are built from <b>marked</b> compositions. If the database upgrade (v1.1) has not been run you will see an error: run <code>migrations/v1_1.sql</code> once.</td></tr>
+<tr><td>A result has no Maturity &amp; finesse card</td><td>It was marked before version 1.0, or the AI left that section out or returned it in the wrong shape. The section is optional: the marks and all other feedback are unaffected.</td></tr>
+<tr><td>A user is locked out</td><td>Users, then Reset password. They may also just be rate-limited: wait 15 minutes.</td></tr>
+<tr><td>A pupil has no credits</td><td>Users, then ± credits. Credits cannot be bought, so only you can add them (apart from the sign-up bonus).</td></tr>
+<tr><td>Photos still in R2 after a day</td><td>Check the lifecycle rule exists and that the scheduled job is running (Workers, Triggers, Cron).</td></tr>
+<tr><td>A topic picture does not show</td><td>Check it was saved (pictures are kept only after <b>Save</b>), that it is a JPEG, PNG or WebP under 3 MB, and that the R2 lifecycle rule applies to <b>uploads/</b> only. The description still shows, so pupils can still use the topic. Upload the picture again if needed.</td></tr>
+<tr><td>Topics list is empty</td><td>All topics were switched off. Edit one in Topics and tick "Shown to users".</td></tr>
+<tr><td>Sign-in page says too many tries</td><td>Wait 15 minutes, or sign in from another connection.</td></tr>
+</table>
+
+<h2 class="sec" id="p3-update">Updating the app</h2>
+<ul>
+<li>Edit the grading prompt in <code>prompts/grading-prompt.md</code> or the page in <code>web/page.html</code>, then run <code>npm run deploy</code> (it rebuilds the embedded files first).</li>
+<li>After a code change run <code>npm test</code> first (grading, backend and page checks).</li>
+<li>Database changes: apply new SQL with <code>wrangler d1 execute --remote</code> before deploying.</li>
+<li><b>Topic pictures</b> need no database change (they are stored beside the existing descriptions) and no new setting; the same R2 bucket is used, under <b>topics/</b>.</li>
+<li><b>Upgrading from v1.0 (or v0.2) to v1.1:</b> run <code>npx wrangler d1 execute psle-coach --remote --file=migrations/v1_1.sql</code> <b>once</b>, then <code>npm run deploy</code>. It adds a redraft link, a "hide streak" choice, the habit table and a small wizard-steps log, and keeps all existing data. If a line says <i>duplicate column name</i>, it was already applied. XP, levels, streaks, badges and skills are worked out from existing compositions, so nothing needs filling in. New installs use <code>schema.sql</code>, which already includes everything.</li>
+<li><b>Upgrading from v0.2 to v1.0:</b> no database change. Just run <code>npm run deploy</code>. Earlier results keep working; they simply have no Maturity &amp; finesse card.</li>
+<li><b>Upgrading from v0.1:</b> run <code>npx wrangler d1 execute psle-coach --remote --file=migrations/v0_2.sql</code> once (adds the external-marking columns and removes the old payments table), then <code>npm run deploy</code>.</li>
+<li><b>Rebuilding this guide:</b> <code>node tools/guide/shots.mjs</code> retakes every screenshot from the running app with sample data, then <code>node tools/guide/build-guide.mjs</code> rebuilds the PDF (both need Playwright; see <code>tools/guide/README.md</code>).</li>
+</ul>
+<div class="note grey"><b class="h">Not in version 1.1</b>No separate teacher accounts or class lists (one shared teacher login), no class leaderboard or teams (a later option), no parent view, no self-service password reset or email verification, handwriting reading only through Gemini, no automatic calibration tool yet, and Maturity &amp; finesse does not affect marks. These are good next builds.</div>
+</section>
+</body></html>

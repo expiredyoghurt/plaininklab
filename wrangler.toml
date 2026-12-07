@@ -1,0 +1,51 @@
+name = "plain-ink-lab"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+# --- Scheduled job (every 10 minutes) ---
+# Does three small jobs: (1) deletes handwritten photos older than 24 hours (PDPA), (2) finishes any composition whose
+# marking was interrupted (the pupil closed the tab, or the AI was briefly down), (3) tidies old statistics.
+# It must stay ABOVE the first [[...]] heading in this file.
+triggers = { crons = ["*/10 * * * *"] }
+
+# --- D1 database ---
+#   wrangler d1 create psle-coach
+# paste the returned database_id below, then:
+#   wrangler d1 execute psle-coach --remote --file=schema.sql
+[[d1_databases]]
+binding = "PSLE_DB"
+database_name = "psle-coach"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# --- KV namespace: sessions and sign-in rate limits only ---
+#   wrangler kv namespace create PSLE_DATA
+[[kv_namespaces]]
+binding = "PSLE_DATA"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# --- R2 bucket: handwritten photos (kept at most 24 hours) ---
+#   wrangler r2 bucket create psle-coach-uploads
+# ALSO add a lifecycle rule in the dashboard (R2 > psle-coach-uploads > Settings > Object lifecycle rules):
+# "Delete objects after 1 day" for the prefix  uploads/  . The scheduled job deletes them too; the rule is the safety net.
+[[r2_buckets]]
+binding = "PSLE_UPLOADS"
+bucket_name = "psle-coach-uploads"
+
+# --- Admin password (hidden admin sign-in, username "palpatine", same habit as Just a Chit-Chat) ---
+# Set it once (the app hashes it on the first successful sign-in and overwrites this plaintext):
+#   wrangler d1 execute psle-coach --remote --command="INSERT INTO config (key,value) VALUES ('admin_password','yourSecretPassword') ON CONFLICT(key) DO UPDATE SET value=excluded.value"
+
+# --- AI marking: Gemini (x2 keys) -> Groq (x2) -> OpenRouter free (x2) -> Workers AI ---
+# Same provider chain as Just a Chit-Chat. Keys are Worker SECRETS, never paste them into this file:
+#   wrangler secret put GEMINI_API_KEY        (aistudio.google.com/apikey)  <- ALSO REQUIRED to read handwriting (only vision provider)
+#   wrangler secret put GEMINI_API_KEY_2      (optional second key)
+#   wrangler secret put GROQ_API_KEY          (console.groq.com)
+#   wrangler secret put GROQ_API_KEY_2
+#   wrangler secret put OPENROUTER_API_KEY    (openrouter.ai/keys; free models only)
+#   wrangler secret put OPENROUTER_API_KEY_2
+# Any tier with no key is skipped. For a paid product, put your best model first: Settings > AI has a Gemini model box
+# (e.g. a Pro model) and tick-boxes for which providers may mark compositions.
+[ai]
+binding = "AI"
+
+# Credits: there is NO buying of credits. Pupils get the sign-up credit(s) and the teacher adds more in the teacher console (Users > +/- credits).

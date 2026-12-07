@@ -1,0 +1,16 @@
+{
+  "name": "plain-ink-lab",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tools/build.mjs && node tests/grading.test.mjs && node tests/game.test.mjs && node tests/a11y.test.mjs && node tests/backend.test.mjs && node tests/frontend.test.mjs",
+    "dev": "node tools/build.mjs && wrangler dev",
+    "deploy": "node tools/build.mjs && wrangler deploy"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3",
+    "wrangler": "^3.0.0"
+  }
+}
