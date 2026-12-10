@@ -1,4 +1,4 @@
-// Plain Ink Lab - PSLE Composition Coach v1.3 - gamification + analytics. PURE functions: no database, no AI, no network.
+// Plain Ink Lab - PSLE Composition Coach v1.4.1 - gamification + analytics. PURE functions: no database, no AI, no network.
 // Everything here is DERIVED from compositions that are already marked (plus the pupil's accepted habits), so:
 //   - past compositions count from day one, and
 //   - marks are never the currency: XP rewards finishing, redrafting, fixing flagged errors and trying a habit.

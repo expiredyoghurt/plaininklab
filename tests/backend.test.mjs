@@ -114,11 +114,17 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
   check("failed marking refunded exactly once", (await bal(env, tok)) === 1 && sql(env).prepare("SELECT COUNT(*) n FROM credit_ledger WHERE reason='refund'").get().n === 1);
   // admin retry is free for the user and cannot refund twice
   state.mode = "ok";
-  const at = (await call(env, "/api/admin/login", { method: "POST", body: { username: "palpatine", password: "x" } }));
-  check("admin login refused without configured password", at.status === 500);
-  sql(env).prepare("INSERT INTO config (key,value) VALUES ('admin_password','secretpw1')").run();
-  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "palpatine", password: "secretpw1" } })).data.token;
-  check("admin login works and the plaintext password is hashed away", !!adm && /^pbkdf2:/.test(sql(env).prepare("SELECT value FROM config WHERE key='admin_password'").get().value));
+  const at = (await call(env, "/api/admin/login", { method: "POST", body: { username: "teacher_admin", password: "x" } }));
+  check("admin login refused (500) while the admin_user and admin_password secrets are missing", at.status === 500 && /admin_user and admin_password/.test(at.data.error));
+  env.admin_user = "teacher_admin"; env.admin_password = "secretpw1";
+  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "teacher_admin", password: "secretpw1" } })).data.token;
+  check("admin login works from the two Worker secrets and stores no password in the database", !!adm && !sql(env).prepare("SELECT value FROM config WHERE key='admin_password'").get());
+  check("the user name is not case-sensitive and ignores stray spaces", !!(await call(env, "/api/admin/login", { method: "POST", body: { username: "  Teacher_Admin ", password: "secretpw1" } })).data.token);
+  check("only one of the two secrets set still refuses sign-in", (delete env.admin_user, (await call(env, "/api/admin/login", { method: "POST", body: { username: "teacher_admin", password: "secretpw1" } })).status === 500));
+  env.admin_user = "teacher_admin";
+  sql(env).prepare("INSERT INTO config (key,value) VALUES ('admin_password','oldpw123')").run();
+  check("an old admin_password left in the database cannot be used to sign in", (await call(env, "/api/admin/login", { method: "POST", body: { username: "teacher_admin", password: "oldpw123" } })).status === 403);
+  check("the old built-in user name no longer works", (await call(env, "/api/admin/login", { method: "POST", body: { username: "palpatine", password: "secretpw1" } })).status === 403);
   check("wrong admin username refused", (await call(env, "/api/admin/login", { method: "POST", body: { username: "teacher", password: "secretpw1" } })).status === 403);
   const retry = await call(env, `/api/admin/submissions/${c.id}/retry`, { method: "POST", token: adm });
   const fin = await drive(env, tok, c.id);
@@ -296,8 +302,8 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
   const src = ["../src/index.js", "../src/ai.js", "../src/grading.js", "../web/page.html", "../schema.sql", "../wrangler.toml", "../README.md"].map((f) => fs.readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
   const hits = (src.match(/stripe|checkout|purchase|credit[ -]packs?|\bbuy(ing)?\b|payments?\b|price_data/gi) || []);
   check("no payment words left in code, page, schema, config or README (except 'no buying' notes)", hits.every((h) => /^buy(ing)?$/i.test(h) || /^payments?$/i.test(h)) && !/stripe|checkout|purchase|price_data/i.test(src), hits);
-  sql(env).prepare("INSERT INTO config (key,value) VALUES ('admin_password','adminpass1')").run();
-  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "palpatine", password: "adminpass1" } })).data.token;
+  env.admin_user = "teacher_admin"; env.admin_password = "adminpass1";
+  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "teacher_admin", password: "adminpass1" } })).data.token;
   const ov = (await call(env, "/api/admin/overview", { token: adm })).data;
   check("admin overview has no purchase/payment info", ov.credits.purchased === undefined && ov.payments === undefined);
   const st = (await call(env, "/api/admin/settings", { token: adm })).data;
@@ -309,10 +315,10 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
 
 // ===== external AI prompt + teacher-entered marking =====
 {
-  const env = fresh({}, { admin_password: "adminpass1" });
+  const env = fresh({ admin_user: "teacher_admin", admin_password: "adminpass1" });
   const tok = (await signup(env, "pupil@example.com")).data.token;
   const other = (await signup(env, "other@example.com")).data.token;
-  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "palpatine", password: "adminpass1" } })).data.token;
+  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "teacher_admin", password: "adminpass1" } })).data.token;
   check("external prompt needs the teacher login", (await call(env, "/api/admin/external-prompt", { token: tok })).status === 403 && (await call(env, "/api/admin/external-prompt")).status === 401);
   const gp = (await call(env, "/api/admin/external-prompt", { token: adm })).data;
   check("prompt = the owner's grading prompt word for word + the school rules", gp.prompt.startsWith(GRADING_PROMPT) && /School Marking Rules/.test(gp.prompt));
@@ -357,8 +363,8 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
 
 // ===== admin tools =====
 {
-  const env = fresh({}, { admin_password: "adminpass1" });
-  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "Palpatine", password: "adminpass1" } })).data.token;
+  const env = fresh({ admin_user: "teacher_admin", admin_password: "adminpass1" });
+  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "Teacher_Admin", password: "adminpass1" } })).data.token;
   const u = (await signup(env, "kid@example.com")).data;
   const uid = sql(env).prepare("SELECT id FROM users").get().id;
   const g = await call(env, `/api/admin/users/${uid}/credits`, { method: "POST", token: adm, body: { delta: 4, note: "goodwill" } });
@@ -419,8 +425,8 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
 
 // ===== topic pictures (teacher uploads the real pictures next to each description) =====
 {
-  const env = fresh({}, { admin_password: "adminpass1" });
-  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "Palpatine", password: "adminpass1" } })).data.token;
+  const env = fresh({ admin_user: "teacher_admin", admin_password: "adminpass1" });
+  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "Teacher_Admin", password: "adminpass1" } })).data.token;
   const u = (await signup(env, "pic@example.com")).data;
   const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(100, 1)]);
   const up = (b, mime, token) => call(env, "/api/admin/topic-images", { method: "POST", token: token || adm, raw: b, mime });
@@ -454,8 +460,8 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
 
 // ===== v1.1: redrafts, XP / streak / badges / habit, and the teacher's Analytics =====
 {
-  const env = fresh({}, { admin_password: "adminpass1" });
-  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "Palpatine", password: "adminpass1" } })).data.token;
+  const env = fresh({ admin_user: "teacher_admin", admin_password: "adminpass1" });
+  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "Teacher_Admin", password: "adminpass1" } })).data.token;
   const u = (await signup(env, "game@example.com")).data;
   const other = (await signup(env, "other@example.com")).data;
   const give = (id, n) => call(env, `/api/admin/users/${id}/credits`, { method: "POST", token: adm, body: { delta: n } });
@@ -509,6 +515,12 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
 
   // teacher switch: allow / disallow redrafts
   check("redrafts are allowed by default", (await call(env, "/api/admin/settings", { token: adm })).data.redraftEnabled === true && (await call(env, "/api/me", { token: u.token })).data.redraftEnabled === true);
+  check("the fun look (Inky) is on by default for pupils and in settings", (await call(env, "/api/me", { token: u.token })).data.mascot === true && (await call(env, "/api/admin/settings", { token: adm })).data.mascot === true);
+  await call(env, "/api/admin/settings", { method: "POST", token: adm, body: { mascot: false } });
+  check("the teacher can switch to the classic look and pupils see it", (await call(env, "/api/me", { token: u.token })).data.mascot === false && (await call(env, "/api/admin/settings", { token: adm })).data.mascot === false);
+  check("a pupil cannot change the look", (await call(env, "/api/admin/settings", { method: "POST", token: u.token, body: { mascot: true } })).status === 403 && (await call(env, "/api/me", { token: u.token })).data.mascot === false);
+  await call(env, "/api/admin/settings", { method: "POST", token: adm, body: { mascot: true } });
+  check("switching Inky back on works", (await call(env, "/api/me", { token: u.token })).data.mascot === true);
   await call(env, "/api/admin/settings", { method: "POST", token: adm, body: { redraftEnabled: false } });
   const offTry = await call(env, "/api/submissions", { method: "POST", token: u.token, body: { parentId: first.id, text: IMPROVED + " extra words here" } });
   check("with redrafts switched off, a redraft is refused (403) and pupils are told", offTry.status === 403 && /turned redrafts off/.test(offTry.data.error) && (await call(env, "/api/me", { token: u.token })).data.redraftEnabled === false && (await call(env, "/api/progress", { token: u.token })).data.redraftEnabled === false);

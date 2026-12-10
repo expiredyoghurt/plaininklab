@@ -68,6 +68,14 @@ textarea{min-height:120px;resize:vertical}
 .err{color:var(--red);font-weight:700;margin:8px 0}
 .ok{color:var(--teal);font-weight:700}
 .wrap.wide{max-width:1280px}
+.inky{display:inline-block;flex:none;line-height:0}.inky svg{width:100%;height:auto;display:block}
+.inky.sm{width:64px}.inky.md{width:96px}.inky.lg{width:130px}.inky.banner{width:min(100%,300px)}
+.withinky{display:flex;align-items:center;gap:14px}.withinky>div{flex:1;min-width:0}
+.inkyc{text-align:center;margin-bottom:6px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}.inky.bob svg{animation:bob 2.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.inky.bob svg{animation:none}}
+@media print{.inky{display:none!important}}
+
 .empty{text-align:center;padding:24px 16px}.empty .emo{font-size:2.2rem}.pick{min-height:48px}@media(pointer:coarse){.btn.sm,.chip,.side button,.tabs button{min-height:44px}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.tile .big{font:700 1.6rem 'Baloo 2',sans-serif;color:var(--brand-d)}.ovh{margin:18px 0 8px;font-size:1.1rem}
 .skip{position:absolute;left:-999px;top:8px;background:var(--card);color:var(--brand-d);padding:10px 14px;border-radius:10px;font-weight:800;z-index:99}.skip:focus{left:8px}
@@ -160,6 +168,7 @@ details.fb summary{cursor:pointer;font-weight:800}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="inkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b80ff"/><stop offset="1" stop-color="#3b4fd6"/></linearGradient></defs></svg>
 <a class="skip" href="#app">Skip to main content</a>
 <header class="top" id="top"></header>
 <main class="wrap" id="app" tabindex="-1" aria-live="polite"></main>
@@ -206,6 +215,9 @@ function extBlock(e) {
   return '<p class="hint">Added by your teacher. Marked by: <b>' + esc(e.source || "External AI") + '</b>.</p>' + (chips ? '<p>' + chips + '</p>' : '') + '<div class="md">' + mdLite(e.text) + '</div>';
 }
 
+/*INKY*/
+function mascotOn() { return !(S.me && S.me.mascot === false); }
+function inky(mood, cls) { return mascotOn() && INKY[mood] ? '<span class="inky ' + (cls || "") + '" aria-hidden="true">' + INKY[mood] + '</span>' : ""; }
 async function api(path, o) {
   o = o || {};
   var headers = {};
@@ -289,11 +301,11 @@ async function loadHome() {
 /* ============ home ============ */
 function statusText(st) { return { uploaded: "Not sent yet", queued: "Waiting…", ocr: "Reading handwriting…", needs_review: "Please check the text", grading: "Being marked…", modelling: "Writing model essay…", complete: "Marked", failed: "Couldn’t be marked (credit returned)" }[st] || st; }
 function vHome() {
-  var h = '<div class="card"><h1>Hi ' + esc(S.session.name) + '!</h1><p>Ready to write? Pick a topic, add your composition (typed or a photo of your handwriting), and get your marks and feedback in a couple of minutes.</p>';
-  h += '<button class="btn" data-act="new">✏️ Mark a new composition</button></div>';
+  var h = '<div class="card withinky"><div><h1>Hi ' + esc(S.session.name) + '!</h1><p>Ready to write? Pick a topic, add your composition (typed or a photo of your handwriting), and get your marks and feedback in a couple of minutes.</p>';
+  h += '<button class="btn" data-act="new">✏️ Mark a new composition</button></div>' + inky("happy", "md") + '</div>';
   h += progCard();
   h += '<h2>My compositions</h2>';
-  if (!S.subs.length) h += '<div class="card empty"><div class="emo" aria-hidden="true">📝</div><p><b>Your first composition starts your story.</b></p><p class="hint">Marked compositions will appear here, so you can see how your writing grows.</p></div>';
+  if (!S.subs.length) h += '<div class="card empty">' + (mascotOn() ? inky("write", "lg") : '<div class="emo" aria-hidden="true">📝</div>') + '<p><b>Your first composition starts your story.</b></p><p class="hint">Marked compositions will appear here, so you can see how your writing grows.</p></div>';
   S.subs.forEach(function (s) {
     h += '<button class="pick" data-act="open" data-id="' + esc(s.id) + '"><b>' + esc(s.topic) + '</b>' + (s.parentId ? ' <span class="chip">Redraft</span>' : '') + ' <span class="hint">' + fmtDate(s.createdAt) + ' · ' + (s.inputType === "handwritten" ? "handwritten" : "typed") + (s.wordCount ? ' · ' + s.wordCount + ' words' : '') + '</span><br>' +
       (s.total != null ? '<span class="chip">' + s.total + ' / 36</span> ' + (s.contentBand ? bandChip(s.contentBand) + ' ' : '') : '') + (s.total != null && s.status === "complete" ? '' : '<span class="hint">' + esc(statusText(s.status)) + '</span>') + (s.externalMarking ? ' <span class="chip">Teacher’s marking added</span>' : '') + '</button>';
@@ -403,7 +415,7 @@ function vWork() {
   var k = S.work, st = k.status, order = (k.hw ? ["ocr"] : []).concat(["grading", "modelling"]);
   var labels = { ocr: "Reading your handwriting", grading: "Marking your composition", modelling: "Writing your model essay" };
   var idx = order.indexOf(st === "queued" ? order[0] : st);
-  var h = '<div class="card"><h1>Marking in progress…</h1><p>This usually takes one to two minutes. You can keep this page open. If you close it, we’ll finish in the background and your result will be in <b>My compositions</b>.</p><ol class="steps">';
+  var h = '<div class="card"><div class="inkyc">' + inky("read", "lg bob") + '</div><h1>Marking in progress…</h1><p>This usually takes one to two minutes. You can keep this page open. If you close it, we’ll finish in the background and your result will be in <b>My compositions</b>.</p><ol class="steps">';
   order.forEach(function (key, i) {
     var cls = i < idx ? "done" : i === idx ? "now" : "";
     h += '<li class="' + cls + '"><span class="dot">' + (i < idx ? "✓" : i + 1) + '</span><span>' + labels[key] + (i === idx ? ' <span class="spin"></span>' : '') + '</span></li>';
@@ -475,7 +487,7 @@ function gainHtml(s) {
   if (g.fixed) parts.push(g.fixed + ' flagged error' + (g.fixed === 1 ? '' : 's') + ' fixed (+' + g.fixed * 5 + ')');
   if (g.habit) parts.push('you showed your habit (+25)');
   var names = (g.newBadges || []).map(function (id) { var b = p.badges.filter(function (x) { return x.id === id; })[0]; return b ? b.name : id; });
-  return '<div class="gain noprint" role="status">🎉 ' + parts.join(' · ') + (names.length ? '<br>🏅 New badge' + (names.length === 1 ? '' : 's') + ': <b>' + names.map(esc).join(', ') + '</b>' : '') + '</div>';
+  return '<div class="gain noprint withinky" role="status">' + inky("cheer", "sm") + '<div>🎉 ' + parts.join(' · ') + (names.length ? '<br>🏅 New badge' + (names.length === 1 ? '' : 's') + ': <b>' + names.map(esc).join(', ') + '</b>' : '') + '</div></div>';
 }
 function nextStepsHtml(s, g) {
   var h = '<div class="card noprint"><h3>Make it better</h3>';
@@ -526,7 +538,7 @@ function skillMapCard(mastery) {
 }
 function vProgress() {
   var p = S.prog; if (!p) return '<div class="card"><span class="spin"></span> Loading…</div>';
-  var x = p.xp, h = '<div class="noprint"><button class="btn ghost sm" data-act="home">← My compositions</button></div><h1 style="margin-top:10px">My progress</h1>';
+  var x = p.xp, h = '<div class="noprint"><button class="btn ghost sm" data-act="home">← My compositions</button></div><div class="withinky" style="margin-top:10px">' + inky("happy", "sm") + '<h1 style="margin:0">My progress</h1></div>';
   h += '<div class="card"><div class="lvl"><div><b style="font-size:1.2rem">Level ' + x.level + ' · ' + esc(x.name) + '</b><div class="hint">' + x.xp + ' XP · ' + (x.next - x.xp) + ' XP to level ' + (x.level + 1) + '</div></div>' + xpBar(x) + '</div>';
   h += '<p class="hint" style="margin-bottom:0">' + p.counts.compositions + ' composition' + (p.counts.compositions === 1 ? '' : 's') + ' · ' + p.counts.redrafts + ' redraft' + (p.counts.redrafts === 1 ? '' : 's') + ' · ' + p.counts.fixed + ' flagged error' + (p.counts.fixed === 1 ? '' : 's') + ' fixed</p></div>';
   h += '<div class="card"><h3>Writing streak</h3>' + (p.streak.hidden ? '<p>Your streak is hidden. Only you can change this.</p><button class="btn ghost sm" data-act="streakhide" data-v="0">Show my streak</button>' :
@@ -545,7 +557,7 @@ function vProgress() {
 function vRedraft() {
   var s = S.sub, r = S.rd; if (!s || !s.result || !r) return '<div class="card">Nothing to redraft.</div>';
   var log = s.result.grade.log || [];
-  var h = '<div class="noprint"><button class="btn ghost sm" data-act="rdcancel">← Back to my results</button></div><div class="card" style="margin-top:10px"><h2 style="margin:0">Redraft: ' + esc(s.topic) + '</h2><p class="hint">Improve your composition using the feedback, then send it. You earn 30 XP plus 5 XP for every flagged error you fix. ' + (S.me && S.me.redraftCost === 0 ? 'Redrafts are free.' : 'A redraft uses 1 credit.') + '</p></div>';
+  var h = '<div class="noprint"><button class="btn ghost sm" data-act="rdcancel">← Back to my results</button></div><div class="card" style="margin-top:10px">' + (mascotOn() ? '<div class="inkyc">' + inky("edit", "banner") + '</div>' : '') + '<h2 style="margin:0">Redraft: ' + esc(s.topic) + '</h2><p class="hint">Improve your composition using the feedback, then send it. You earn 30 XP plus 5 XP for every flagged error you fix. ' + (S.me && S.me.redraftCost === 0 ? 'Redrafts are free.' : 'A redraft uses 1 credit.') + '</p></div>';
   if (log.length) h += '<details class="card" open><summary><b>Things to fix (' + log.length + ')</b></summary><ul>' + log.map(function (it) { return '<li><span class="orig">' + esc(it.quote) + '</span> → <span class="newt">' + esc(it.correction || it.rewrite || "") + '</span></li>'; }).join("") + '</ul></details>';
   h += '<div class="card"><label for="rd-text">Your composition</label><textarea id="rd-text" style="min-height:340px">' + esc(r.text) + '</textarea><p class="hint" id="rd-count">' + words(r.text) + ' words</p>' + (r.err ? '<p class="err" role="alert">' + esc(r.err) + '</p>' : '') + '<p class="row"><button class="btn" data-act="rdsend"' + (r.busy ? ' disabled' : '') + '>' + (r.busy ? 'Sending…' : 'Send my redraft') + '</button><button class="btn ghost" data-act="rdcancel">Cancel</button></p></div>';
   return h;
@@ -776,6 +788,7 @@ function vAdminInner() {
     h += '<div class="card"><h3>Configured</h3><p>' + (d.configured.map(function (c) { return esc(c.provider) + "/" + esc(c.key) + (c.vision ? " (vision)" : ""); }).join(", ") || "none") + '</p></div>';
   } else if (a.tab === "settings") {
     var st = d;
+    h += '<div class="card"><h3>Look and feel</h3><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input id="s-mascot" type="checkbox" style="width:auto"' + (st.mascot !== false ? ' checked' : '') + '> Fun look: show Inky, the ink-jar mascot, to pupils</label><p class="hint">On by default. Untick for the classic look with no mascot. Applies to every pupil. Inky never appears on marks or feedback text, or in the teacher console.</p></div>';
     h += '<div class="card"><h3>Credits</h3><label for="s-bonus">Free credits at sign-up</label><input id="s-bonus" type="number" min="0" max="50" value="' + st.signupBonus + '"><label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input id="s-redraft-on" type="checkbox" style="width:auto"' + (st.redraftEnabled !== false ? ' checked' : '') + '> Allow pupils to redraft (rewrite) a marked composition</label><p class="hint" style="margin-top:2px">Turn this off to remove the Redraft button for everyone. Existing redrafts and XP are kept.</p><label for="s-redraft">A redraft costs</label><select id="s-redraft"><option value="1"' + (st.redraftCost === 1 ? ' selected' : '') + '>1 credit (same as a new composition)</option><option value="0"' + (st.redraftCost === 0 ? ' selected' : '') + '>Free (each composition can be redrafted twice)</option></select><p class="hint">Credits cannot be bought. To give a pupil more, open Users and use ± credits. Free redrafts still use AI marking, so they cost you AI calls.</p></div>';
     h += '<div class="card"><h3>Marking rules</h3><div class="grid2"><div><label for="s-hard">Under this many words → both parts capped at Band 2</label><input id="s-hard" type="number" value="' + st.grading.hardCapWords + '"></div><div><label for="s-soft">Under this many words → Content capped at Band 3</label><input id="s-soft" type="number" value="' + st.grading.softCapWords + '"></div><div><label for="s-min">Smallest composition accepted (words)</label><input id="s-min" type="number" value="' + st.grading.minWords + '"></div><div><label for="s-max">Largest composition accepted (words)</label><input id="s-max" type="number" value="' + st.grading.maxWords + '"></div></div></div>';
     h += '<div class="card"><h3>AI</h3><p class="hint">Marking tries the providers in this order and moves on if one fails. For the most accurate marks use your strongest model first, and consider switching off weaker providers.</p><label for="s-gem">Gemini model (also reads handwriting)</label><input id="s-gem" type="text" value="' + esc(st.ai.geminiModel) + '"><label for="s-groq">Groq model</label><input id="s-groq" type="text" value="' + esc(st.ai.groqModel) + '"><label for="s-or">OpenRouter model (free models only)</label><input id="s-or" type="text" value="' + esc(st.ai.openRouterModel) + '"><p>' + ["gemini", "groq", "openrouter", "workers-ai"].map(function (p) { return '<label style="display:inline-flex;gap:6px;margin-right:14px;font-weight:600"><input type="checkbox" data-prov="' + p + '"' + (st.ai.allowed.indexOf(p) >= 0 ? " checked" : "") + '> ' + p + '</label>'; }).join("") + '</p></div><p><button class="btn" data-act="asave">Save settings</button></p>';
@@ -1011,7 +1024,7 @@ var A = {
   },
   asave: async function () {
     var allowed = Array.prototype.filter.call(document.querySelectorAll("[data-prov]"), function (c) { return c.checked; }).map(function (c) { return c.dataset.prov; });
-    var r = await api("/api/admin/settings", { method: "POST", body: { signupBonus: Number(aval("s-bonus")), redraftEnabled: !!document.getElementById("s-redraft-on").checked, redraftCost: Number(aval("s-redraft")), grading: { hardCapWords: Number(aval("s-hard")), softCapWords: Number(aval("s-soft")), minWords: Number(aval("s-min")), maxWords: Number(aval("s-max")) }, ai: { geminiModel: aval("s-gem"), groqModel: aval("s-groq"), openRouterModel: aval("s-or"), allowed: allowed } } });
+    var r = await api("/api/admin/settings", { method: "POST", body: { signupBonus: Number(aval("s-bonus")), mascot: !!document.getElementById("s-mascot").checked, redraftEnabled: !!document.getElementById("s-redraft-on").checked, redraftCost: Number(aval("s-redraft")), grading: { hardCapWords: Number(aval("s-hard")), softCapWords: Number(aval("s-soft")), minWords: Number(aval("s-min")), maxWords: Number(aval("s-max")) }, ai: { geminiModel: aval("s-gem"), groqModel: aval("s-groq"), openRouterModel: aval("s-or"), allowed: allowed } } });
     toast(r.ok ? "Settings saved." : r.data.error || "Couldn’t save."); if (r.ok) loadAdmin();
   },
 };

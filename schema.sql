@@ -1,4 +1,4 @@
--- PSLE Composition Coach - D1 schema (v1.3; no schema change since v1.1)
+-- PSLE Composition Coach - D1 schema (v1.4.1; no schema change since v1.1)
 --
 -- Sessions and rate-limit counters live in KV (binding PSLE_DATA). Everything else is here (binding PSLE_DB).
 -- Apply with:

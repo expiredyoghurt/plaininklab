@@ -10,7 +10,7 @@ fastSleep(); quietAi();
 const state = { mode: "ok" };
 globalThis.fetch = makeFetch(state);
 __resetAiHealthForTests(); __resetAiStatsForTests();
-const env = makeEnv({ GROQ_API_KEY: "g", GEMINI_API_KEY: "m" }, { admin_password: "adminpass1" });
+const env = makeEnv({ GROQ_API_KEY: "g", GEMINI_API_KEY: "m", admin_user: "teacher_admin", admin_password: "adminpass1" }, {});
 
 function boot() {
   const dom = new JSDOM(PAGE_HTML, { url: "https://psle.example.sg/", runScripts: "dangerously", pretendToBeVisual: true,
@@ -80,6 +80,7 @@ click('[data-act="wnext"]');
 check("step 4 shows the 1-credit notice", /uses 1 credit/.test(text()) && /Picture 1/.test(text()));
 click('[data-act="wsend"]');
 check("progress screen appears", await wait(() => /Marking in progress|Total|\/ 36/.test(text())));
+check("Inky shows while marking or on the result (fun look is the default) and is hidden from screen readers", await wait(() => !!$(".inky svg")) && $(".inky").getAttribute("aria-hidden") === "true");
 check("results appear with the right score", await wait(() => /27/.test(($(".score .big") || {}).textContent || ""), 15000), text().slice(0, 200));
 check("overview: bands, summary and two checks rendered", $$(".band").length >= 7 && /confident story/.test(text()) && /Theme: Strong/.test(text()) && /Picture: Integral/.test(text()));
 check("credit is shown as spent in the header", /0 credits/.test($("#top").textContent));
@@ -118,6 +119,7 @@ check("history shows the score chip", await wait(() => /27 \/ 36/.test(text())))
 click('[data-act="open"]');
 check("re-opening a past composition shows its result", await wait(() => /Examiner/.test(text())));
 click('[data-act="delsub"]');
+check("empty home shows Inky holding a pencil", await wait(() => /Your first composition starts your story/.test(text())) && !!$(".empty .inky"));
 check("delete removes it and returns home", await wait(() => /Your first composition starts your story/.test(text())) && sql(env).prepare("SELECT COUNT(*) n FROM submissions").get().n === 0);
 
 // ---------- no credit: the Send button is blocked and says why ----------
@@ -147,7 +149,7 @@ click('[data-act="home"]');
 // ---------- teacher-added external marking, as the pupil sees it ----------
 const pupilId2 = sql(env).prepare("SELECT id FROM users WHERE email = 'mei@example.com'").get().id;
 const hwId = sql(env).prepare("SELECT id FROM submissions WHERE user_id = ?").get(pupilId2).id;
-const admTok = (await call(env, "/api/admin/login", { method: "POST", body: { username: "palpatine", password: "adminpass1" } })).data.token;
+const admTok = (await call(env, "/api/admin/login", { method: "POST", body: { username: "teacher_admin", password: "adminpass1" } })).data.token;
 const MARK = "## Score\n- **Total:** 28 / 36\n- A *good* story <script>window.__xss = 1</script>\nFINAL MARKS: Content 15/18 (Band 4) | Language & Organisation 13/18 (Band 4) | Total 28/36";
 await call(env, `/api/admin/submissions/${hwId}/external-marking`, { method: "POST", token: admTok, body: { source: "Claude", text: MARK, content: 15, language: 13, share: false } });
 click('[data-act="home"]'); await wait(() => /My compositions/.test(text()));
@@ -174,6 +176,7 @@ click('[data-act="home"]'); await wait(() => /My compositions/.test(text()));
 click('[data-act="home"]'); await wait(() => /My compositions/.test(text()));
 check("home shows the level card and a level chip in the top bar", await wait(() => /Level 1 · Doodler/.test(text()) || /Level \d · /.test(text())) && !!$('#top [data-act="progress"]'), text().slice(0, 300));
 click('#app [data-act="progress"]');
+check("My progress page has Inky beside the heading", !!$(".withinky .inky"));
 check("My progress page: 9 skill tiles, 12 badges, how XP is earned", await wait(() => $$(".mtile").length === 9) && $$(".gbdg").length === 12 && /How you earn XP/.test(text()) && /First Draft/.test(text()));
 check("My progress has the skill map with all nine skills", $$(".skillmap-card svg").length === 1 && /My skill map/.test(text()) && ["Topic", "Finesse", "Gold"].every((k) => $(".skillmap-card svg").textContent.includes(k)));
 click('[data-act="streakhide"][data-v="1"]');
@@ -213,7 +216,7 @@ const c2 = (await call(env, "/api/submissions", { method: "POST", token: s2.toke
 await call(env, `/api/submissions/${c2.id}/start`, { method: "POST", token: s2.token });
 for (let i = 0; i < 6; i++) { const r = (await call(env, `/api/submissions/${c2.id}/advance`, { method: "POST", token: s2.token })).data; if (r.status === "complete") break; }
 click('[data-act="authtab"][data-v="admin"]');
-set("ad-user", "palpatine"); set("ad-pw", "wrong"); click('[data-act="adminlogin"]');
+set("ad-user", "teacher_admin"); set("ad-pw", "wrong"); click('[data-act="adminlogin"]');
 check("wrong admin password is refused", await wait(() => /Not authorised/.test(($("#auth-err") || {}).textContent || "")));
 set("ad-pw", "adminpass1"); click('[data-act="adminlogin"]');
 check("admin console opens on the overview", await wait(() => /credits pupils still hold/.test(text())));
@@ -284,8 +287,10 @@ click('[data-act="present"]');
 check("presentation mode switches off again", !d.body.classList.contains("present"));
 click('[data-act="atab"][data-v="settings"]');
 check("Settings: the redraft on/off checkbox is ticked by default", await wait(() => !!$("#s-redraft-on")) && $("#s-redraft-on").checked === true);
+check("Settings: the fun-look (Inky) checkbox is ticked by default", !!$("#s-mascot") && $("#s-mascot").checked === true && /Look and feel/.test(text()));
 check("Settings: redraft price (default 1 credit)", await wait(() => !!$("#s-redraft")) && $("#s-redraft").value === "1");
-$("#s-redraft").value = "0"; $("#s-redraft-on").checked = false; click('[data-act="asave"]');
+$("#s-redraft").value = "0"; $("#s-redraft-on").checked = false; $("#s-mascot").checked = false; click('[data-act="asave"]');
+check("switching to the classic look is saved", await wait(() => sql(env).prepare("SELECT value FROM config WHERE key = 'mascot_enabled'").get()?.value === "0"));
 check("setting redrafts to free, and off, is saved", await wait(() => sql(env).prepare("SELECT value FROM config WHERE key = 'redraft_cost'").get()?.value === "0" && sql(env).prepare("SELECT value FROM config WHERE key = 'redraft_enabled'").get()?.value === "0"));
 
 click('[data-act="logout"]');

@@ -39,7 +39,6 @@ import { progressFor, analyticsFor, habitMet, changeRatio, MIN_CHANGE, RATING_N,
 
 export { __resetAiHealthForTests, __resetAiStatsForTests } from "./ai.js";
 
-const ADMIN_USERNAME = "palpatine"; // hidden admin sign-in (same habit as Just a Chit-Chat)
 const USER_SESSION_TTL = 60 * 60 * 24 * 30;
 const ADMIN_SESSION_TTL = 60 * 60 * 6;
 const HOUR_MS = 3600000;
@@ -163,6 +162,7 @@ async function refundCredit(env, userId, subId, note) {
 
 // ---------- v1.1: progress, redrafts, analytics (the maths lives in game.js) ----------
 const DEFAULT_REDRAFT_COST = 1; // credits a redraft costs; the teacher can set 0 (free) in Settings
+async function mascotOn(env) { return (await getConfig(env, "mascot_enabled")) !== "0"; } // teacher switch: fun look with Inky (default) or classic
 async function redraftsAllowed(env) { return (await getConfig(env, "redraft_enabled")) !== "0"; } // teacher switch; on by default
 async function getRedraftCost(env) { return clampInt(await getConfig(env, "redraft_cost"), 0, 1, DEFAULT_REDRAFT_COST); }
 const MAX_REDRAFTS = 2; // per composition chain: the first piece + 2 redrafts
@@ -571,12 +571,12 @@ async function handleRequest(request, env, ctx) {
     if (pathname === "/api/admin/login" && method === "POST") {
       const b = await request.json().catch(() => ({}));
       if (!(await rateLimit(env, "admin", clientIp(request), 8, 900))) return json({ error: "Too many tries. Please wait a few minutes." }, 429);
-      const stored = await getConfig(env, "admin_password");
-      if (!stored) return json({ error: "No admin password has been set up yet. See README: wrangler d1 execute ... admin_password." }, 500);
-      let ok = false;
-      if (stored.startsWith("pbkdf2:")) ok = await verifyPassword(stored, String(b.password || ""));
-      else { ok = timingSafeEqualStr(String(b.password || ""), stored); if (ok) await setConfig(env, "admin_password", await hashPassword(String(b.password))); }
-      if (String(b.username || "").trim().toLowerCase() !== ADMIN_USERNAME || !ok) return json({ error: "Not authorised." }, 403);
+      // Teacher sign-in comes from two Worker secrets only: admin_user and admin_password (never stored in the database or the code)
+      const secretUser = typeof env.admin_user === "string" ? env.admin_user.trim() : "", secretPw = typeof env.admin_password === "string" ? env.admin_password : "";
+      if (!secretUser || !secretPw) return json({ error: "Teacher sign-in is not set up yet. The Worker secrets admin_user and admin_password are missing (see the README)." }, 500);
+      const userOk = timingSafeEqualStr(String(b.username || "").trim().toLowerCase(), secretUser.toLowerCase());
+      const pwOk = timingSafeEqualStr(String(b.password || ""), secretPw);
+      if (!(userOk && pwOk)) return json({ error: "Not authorised." }, 403); // both are always compared, so timing does not reveal which was wrong
       return json({ token: await startSession(env, { role: "admin", name: "Admin" }, ADMIN_SESSION_TTL), name: "Admin", role: "admin" });
     }
 
@@ -601,7 +601,7 @@ async function handleRequest(request, env, ctx) {
     if (pathname === "/api/me" && method === "GET") {
       const u = await env.PSLE_DB.prepare("SELECT id, email, display_name, role FROM users WHERE id = ?").bind(session.userId).first();
       if (!u) return json({ error: "Please sign in first." }, 401);
-      return json({ id: u.id, email: u.email, name: u.display_name, credits: await creditBalance(env, u.id), handwriting: handwritingAvailable(env), redraftCost: await getRedraftCost(env), redraftEnabled: await redraftsAllowed(env) });
+      return json({ id: u.id, email: u.email, name: u.display_name, credits: await creditBalance(env, u.id), handwriting: handwritingAvailable(env), redraftCost: await getRedraftCost(env), redraftEnabled: await redraftsAllowed(env), mascot: await mascotOn(env) });
     }
     if (pathname === "/api/me" && method === "DELETE") {
       const b = await request.json().catch(() => ({}));
@@ -924,7 +924,7 @@ async function handleAdmin(request, env, url, session) {
   if (p === "/settings" && method === "GET") {
     const ai = await getAiSettings(env);
     return json({
-      signupBonus: await getSignupBonus(env), redraftCost: await getRedraftCost(env), redraftEnabled: await redraftsAllowed(env), grading: await getGradingSettings(env),
+      signupBonus: await getSignupBonus(env), redraftCost: await getRedraftCost(env), redraftEnabled: await redraftsAllowed(env), mascot: await mascotOn(env), grading: await getGradingSettings(env),
       ai: { geminiModel: ai.geminiModel, groqModel: ai.groqModel, openRouterModel: ai.openRouterModel, allowed: [...ai.allowed] },
       defaults: { geminiModel: DEFAULT_GEMINI_MODEL, groqModel: DEFAULT_GROQ_MODEL, openRouterModel: DEFAULT_OPENROUTER_MODEL, grading: DEFAULT_GRADING_SETTINGS },
     });
@@ -933,6 +933,7 @@ async function handleAdmin(request, env, url, session) {
     const b = await body();
     if (b.signupBonus !== undefined) await setConfig(env, "signup_bonus", String(clampInt(b.signupBonus, 0, 50, DEFAULT_SIGNUP_BONUS)));
     if (b.redraftEnabled !== undefined) await setConfig(env, "redraft_enabled", b.redraftEnabled ? "1" : "0");
+    if (b.mascot !== undefined) await setConfig(env, "mascot_enabled", b.mascot ? "1" : "0");
     if (b.redraftCost !== undefined) await setConfig(env, "redraft_cost", String(clampInt(b.redraftCost, 0, 1, DEFAULT_REDRAFT_COST)));
     if (b.grading) {
       const g = b.grading;

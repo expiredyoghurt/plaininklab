@@ -11,6 +11,6 @@ fs.writeFileSync(new URL("src/prompts.js", root), embed("GRADING_PROMPT", read("
 // Self-hosted fonts (SIL Open Font License, see web/fonts): inlined as data: URIs so nothing is fetched from another site.
 const face = (family, weight, file) => `@font-face{font-family:"${family}";font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(new URL("web/fonts/" + file, root)).toString("base64")}) format("woff2")}`;
 const FONTS = [face("Nunito", "200 1000", "nunito-latin-variable.woff2"), face("Baloo 2", "600", "baloo-2-latin-600.woff2"), face("Baloo 2", "700", "baloo-2-latin-700.woff2")].join("\n");
-const page = read("web/page.html").replace("/*FONTS*/", () => FONTS);
+const page = read("web/page.html").replace("/*FONTS*/", () => FONTS).replace("/*INKY*/", () => read("web/inky.js"));
 fs.writeFileSync(new URL("src/frontend.js", root), embed("PAGE_HTML", page.replace(/\n$/, ""), "Source: web/page.html"));
 console.log("built src/prompts.js and src/frontend.js");

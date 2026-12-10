@@ -19,7 +19,7 @@ fs.mkdirSync(OUT, { recursive: true });
 // ---------- the app, served on localhost ----------
 const state = {};
 globalThis.fetch = makeGuideFetch(state);
-const env = makeEnv({ GEMINI_API_KEY: "key1", GROQ_API_KEY: "key1" }, { admin_password: "adminpass1", signup_bonus: "4" });
+const env = makeEnv({ GEMINI_API_KEY: "key1", GROQ_API_KEY: "key1", admin_user: "teacher_admin", admin_password: "adminpass1" }, { signup_bonus: "4" });
 const server = http.createServer(async (req, res) => {
   const chunks = []; for await (const c of req) chunks.push(c);
   const body = chunks.length ? Buffer.concat(chunks) : undefined;
@@ -95,7 +95,7 @@ async function scenePictures() {
   }
   await p.close(); return files;
 }
-const admTok = (await call(env, "/api/admin/login", { method: "POST", body: { username: "palpatine", password: "adminpass1" } })).data.token;
+const admTok = (await call(env, "/api/admin/login", { method: "POST", body: { username: "teacher_admin", password: "adminpass1" } })).data.token;
 {
   const files = await scenePictures();
   const t = (await call(env, "/api/admin/topics", { token: admTok })).data.topics.find((x) => x.id === "seed-courage");
@@ -258,7 +258,7 @@ await page.setViewportSize({ width: 520, height: 900 });
 await click('[data-act="logout"]');
 await waitText(/Welcome/);
 await click('[data-act="authtab"][data-v="admin"]');
-await page.fill("#ad-user", "palpatine"); await page.fill("#ad-pw", "adminpass1"); await page.focus("#ad-pw");
+await page.fill("#ad-user", "teacher_admin"); await page.fill("#ad-pw", "adminpass1"); await page.focus("#ad-pw");
 await shot("fig-15-teacher-signin", { maxH: 600 });
 await click('[data-act="adminlogin"]');
 await waitText(/credits pupils still hold/);
