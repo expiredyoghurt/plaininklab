@@ -15,13 +15,13 @@ triggers = { crons = ["*/10 * * * *"] }
 [[d1_databases]]
 binding = "PSLE_DB"
 database_name = "psle-coach"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "268f302a-a070-4a99-b9cc-246ae3250ad2"
 
 # --- KV namespace: sessions and sign-in rate limits only ---
 #   wrangler kv namespace create PSLE_DATA
 [[kv_namespaces]]
 binding = "PSLE_DATA"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "1766e8c861494270b90a4329944ac036"
 
 # --- R2 bucket: handwritten photos (kept at most 24 hours) ---
 #   wrangler r2 bucket create psle-coach-uploads
@@ -31,7 +31,7 @@ id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
 binding = "PSLE_UPLOADS"
 bucket_name = "psle-coach-uploads"
 
-# --- Admin password (hidden admin sign-in, username "palpatine", same habit as Just a Chit-Chat) ---
+# --- Admin password (hidden admin sign-in, same habit as Just a Chit-Chat) ---
 # Set it once (the app hashes it on the first successful sign-in and overwrites this plaintext):
 #   wrangler d1 execute psle-coach --remote --command="INSERT INTO config (key,value) VALUES ('admin_password','yourSecretPassword') ON CONFLICT(key) DO UPDATE SET value=excluded.value"
 
