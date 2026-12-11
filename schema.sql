@@ -1,4 +1,4 @@
--- PSLE Composition Coach - D1 schema (v1.4.1; no schema change since v1.1)
+-- PSLE Composition Coach - D1 schema (v1.6.0: usernames, classes, class codes, teacher accounts, AI confidence)
 --
 -- Sessions and rate-limit counters live in KV (binding PSLE_DATA). Everything else is here (binding PSLE_DB).
 -- Apply with:
@@ -7,15 +7,44 @@
 
 CREATE TABLE IF NOT EXISTS users (
   id              TEXT PRIMARY KEY,
-  email           TEXT NOT NULL UNIQUE,           -- stored lowercase
+  username        TEXT UNIQUE,                    -- v1.6: the sign-in name, stored lowercase
+  email           TEXT UNIQUE,                    -- legacy (v1.5 and earlier). New accounts get a placeholder; never shown
   display_name    TEXT NOT NULL,
   pw_hash         TEXT NOT NULL,                  -- "pbkdf2:<iterations>:<salt-hex>:<hash-hex>"
   role            TEXT NOT NULL DEFAULT 'parent', -- 'parent' | 'student' (wording only)
-  consent_at      INTEGER,                        -- when the account holder ticked the privacy/consent box
+  class_id        TEXT,                           -- v1.6: the class this pupil belongs to
+  consent_at      INTEGER,                        -- when the account holder ticked the privacy/consent box (NULL = teacher-created)
   created_at      INTEGER NOT NULL,
   last_login_at   INTEGER,
   hide_streak     INTEGER NOT NULL DEFAULT 0      -- v1.1: the pupil chose to hide their writing streak
 );
+CREATE INDEX IF NOT EXISTS idx_users_class ON users(class_id);
+
+-- v1.6: classes. A pupil signs up with the class's code; the teacher can re-roll the code at any time (the old code stops working).
+CREATE TABLE IF NOT EXISTS classes (
+  id          TEXT PRIMARY KEY,
+  name        TEXT NOT NULL,
+  code        TEXT NOT NULL UNIQUE,               -- 6 characters, uppercase, no look-alike letters
+  archived    INTEGER NOT NULL DEFAULT 0,
+  created_at  INTEGER NOT NULL
+);
+-- v1.6: teacher accounts (the Worker-secret admin is the only super-admin). A teacher only sees pupils in the classes assigned here.
+CREATE TABLE IF NOT EXISTS teachers (
+  id            TEXT PRIMARY KEY,
+  username      TEXT NOT NULL UNIQUE,
+  display_name  TEXT NOT NULL,
+  pw_hash       TEXT NOT NULL,
+  must_change   INTEGER NOT NULL DEFAULT 1,       -- 1 until the teacher replaces the temporary password
+  active        INTEGER NOT NULL DEFAULT 1,
+  created_at    INTEGER NOT NULL,
+  last_login_at INTEGER
+);
+CREATE TABLE IF NOT EXISTS class_teachers (
+  class_id   TEXT NOT NULL,
+  teacher_id TEXT NOT NULL,
+  PRIMARY KEY (class_id, teacher_id)
+);
+CREATE INDEX IF NOT EXISTS idx_ct_teacher ON class_teachers(teacher_id);
 
 -- Composition topics. pictures = JSON array of up to 3 {description, imageUrl?}. The description is what the AI sees.
 CREATE TABLE IF NOT EXISTS topics (
@@ -64,7 +93,9 @@ CREATE TABLE IF NOT EXISTS submissions (
   created_at      INTEGER NOT NULL,
   updated_at      INTEGER NOT NULL,
   completed_at    INTEGER,
-  parent_id       TEXT                            -- v1.1: set when this is a redraft of an earlier composition
+  parent_id       TEXT,                           -- v1.1: set when this is a redraft of an earlier composition
+  ai_confidence   INTEGER,                        -- v1.6: the marker's own confidence in its marks, 0-100 (teacher-only; NULL if not given)
+  confidence_note TEXT                            -- v1.6: JSON array of short reasons (teacher-only)
 );
 CREATE INDEX IF NOT EXISTS idx_subs_user ON submissions(user_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_subs_status ON submissions(status, updated_at);

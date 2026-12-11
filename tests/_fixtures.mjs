@@ -9,6 +9,7 @@ export const gradeReply = (over) => Object.assign({
   litmus: { verdict: "Strong", one_sentence_test: "Mei Lin chooses to speak up even though she is afraid.", relevance_trap: false, trap_reasons: [] },
   picture_integration: { verdict: "Integral", explanation: "The hall scene is the climax." },
   plot_continuity_issues: [],
+  confidence: { percent: 88, reasons: [] },
   content: { score: 14, band: 4 }, language: { score: 13, band: 4 },
   areas: Object.fromEntries(["topic_relevance", "interest_development", "accuracy_of_language", "vocabulary_sentence_structures", "organisation"].map((k) => [k, { band: 4, strengths: "A clear strength in this area.", why_this_band: "Mostly secure.", how_to_level_up: "Add more precise detail." }])),
   good_phrases_quoted: ["the rain fell on the school field"],
@@ -58,6 +59,7 @@ export function makeFetch(state) {
     const stage = /transcription engine/.test(system) ? "ocr" : /now writing ONLY Section 4/.test(system) ? "model" : /Perform ONLY Sections 1, 2, 2B and 3/.test(system) ? "grade" : "other";
     const provider = u.includes("generativelanguage") ? "gemini" : u.includes("groq") ? "groq" : u.includes("openrouter") ? "openrouter" : "other";
     state.calls.push({ url: u, stage, provider, body });
+    if (provider === "gemini" && (state.geminiMissing || []).some((m) => u.includes("/models/" + m + ":"))) return resp(false, 404, { error: { code: 404, message: "models/x is not found for API version v1beta", status: "NOT_FOUND" } });
     if (state.mode === "down" || (state.failProviders && state.failProviders.includes(provider))) return resp(false, 500, { error: "boom" });
     let payload;
     if (stage === "ocr") payload = typeof state.ocr === "function" ? state.ocr() : state.ocr || ocrReply();

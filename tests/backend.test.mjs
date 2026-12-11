@@ -1,12 +1,15 @@
 import { check, summary, makeEnv, call, sql, signup, fastSleep, quietAi } from "./_sqlite.mjs";
 import { makeFetch, ESSAY_TEXT, ocrReply, gradeReply } from "./_fixtures.mjs";
+import { __resetGeminiMissingForTests } from "../src/ai.js";
 import { advanceSubmission, runScheduled, sweepImages, __resetAiHealthForTests, __resetAiStatsForTests } from "../src/index.js";
 import fs from "node:fs";
 import { GRADING_PROMPT } from "../src/prompts.js";
+import { GRADE_SYSTEM } from "../src/grading.js";
 
 fastSleep(); quietAi();
 const state = { mode: "ok" };
 globalThis.fetch = makeFetch(state);
+const USERNAME_OK = /^[a-z0-9][a-z0-9._-]{2,19}$/;
 const fresh = (extra, config) => { __resetAiHealthForTests(); __resetAiStatsForTests(); state.mode = "ok"; state.failProviders = null; state.grade = null; state.ocr = null; state.essayWords = 430; state.modelDown = false; return makeEnv({ GROQ_API_KEY: "g", GEMINI_API_KEY: "m", ...(extra || {}) }, config); };
 const bal = async (env, tok) => (await call(env, "/api/me", { token: tok })).data.credits;
 const TOPIC = "seed-courage";
@@ -25,19 +28,30 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
 // ===== sign-up / login =====
 {
   const env = fresh();
-  const s = await signup(env, "Parent@Example.com");
+  const s = await signup(env, "Parent@Example.com", { username: "  Parent_One  " });
   check("signup works and gives the free credit", s.status === 200 && s.data.credits === 1 && s.data.token, s.data);
-  check("email stored lowercase", !!sql(env).prepare("SELECT 1 FROM users WHERE email = 'parent@example.com'").get());
+  check("username stored lowercase, trimmed", !!sql(env).prepare("SELECT 1 FROM users WHERE username = 'parent_one'").get());
   check("password is hashed (pbkdf2)", /^pbkdf2:100000:/.test(sql(env).prepare("SELECT pw_hash FROM users").get().pw_hash) && !sql(env).prepare("SELECT pw_hash FROM users").get().pw_hash.includes("password123"));
-  check("duplicate email -> 409", (await signup(env, "parent@example.com")).status === 409);
+  check("the pupil lands in the class whose code they used", sql(env).prepare("SELECT class_id FROM users").get().class_id === "11111111-1111-4111-8111-111111111111");
+  check("duplicate username -> 409", (await signup(env, "x@y.sg", { username: "PARENT_ONE" })).status === 409);
   check("consent required", (await signup(env, "a@b.sg", { consent: false })).status === 400);
   check("short password rejected", (await signup(env, "c@d.sg", { password: "short" })).status === 400);
-  check("bad email rejected", (await signup(env, "nope")).status === 400);
-  const l = await call(env, "/api/login", { method: "POST", body: { email: "PARENT@example.com", password: "password123" } });
-  check("login (case-insensitive email)", l.status === 200 && l.data.credits === 1);
-  check("wrong password -> 403, same message as unknown email", (await call(env, "/api/login", { method: "POST", body: { email: "parent@example.com", password: "xxxxxxxx" } })).data.error === (await call(env, "/api/login", { method: "POST", body: { email: "ghost@example.com", password: "xxxxxxxx" } })).data.error);
-  for (let i = 0; i < 12; i++) await call(env, "/api/login", { method: "POST", body: { email: "brute@example.com", password: "x" + i }, ip: "9.9.9.9" });
-  check("sign-in rate limited after repeated failures", (await call(env, "/api/login", { method: "POST", body: { email: "brute@example.com", password: "again" }, ip: "9.9.9.9" })).status === 429);
+  check("bad username rejected (spaces, too short, symbols)", (await signup(env, "zzz", { username: "a b c" })).status === 400 && (await signup(env, "zzz", { username: "ab" })).status === 400 && (await signup(env, "zzz", { username: "bad@name" })).status === 400);
+  const noCode = await call(env, "/api/signup", { method: "POST", body: { username: "nocode1", password: "password123", consent: true } });
+  check("sign-up WITHOUT a class code is blocked", noCode.status === 403 && /class code/i.test(noCode.data.error) && !sql(env).prepare("SELECT 1 FROM users WHERE username = 'nocode1'").get());
+  check("sign-up with a wrong class code is blocked", (await signup(env, "wrong1", { classCode: "ZZZZZZ" })).status === 403);
+  check("the class code is forgiving about case and spaces/dashes", (await signup(env, "forgive1", { classCode: " test-23 " })).status === 200);
+  sql(env).prepare("UPDATE classes SET archived = 1").run();
+  { const lr = await signup(env, "late1"); check("an archived class's code stops working", lr.status === 403, lr); }
+  sql(env).prepare("UPDATE classes SET archived = 0").run();
+  const l = await call(env, "/api/login", { method: "POST", body: { username: "PARENT_ONE", password: "password123" } });
+  check("login by username (case-insensitive)", l.status === 200 && l.data.credits === 1);
+  check("email sign-in no longer exists", (await call(env, "/api/login", { method: "POST", body: { email: "parent@example.com", password: "password123" } })).status === 403);
+  check("wrong password -> 403, same message as unknown username", (await call(env, "/api/login", { method: "POST", body: { username: "parent_one", password: "xxxxxxxx" } })).data.error === (await call(env, "/api/login", { method: "POST", body: { username: "ghost", password: "xxxxxxxx" } })).data.error);
+  for (let i = 0; i < 12; i++) await call(env, "/api/login", { method: "POST", body: { username: "brute", password: "x" + i }, ip: "9.9.9.9" });
+  check("sign-in rate limited after repeated failures", (await call(env, "/api/login", { method: "POST", body: { username: "brute", password: "again" }, ip: "9.9.9.9" })).status === 429);
+  for (let i = 0; i < 16; i++) await call(env, "/api/signup", { method: "POST", body: { username: "guess" + i, classCode: "AAAA" + (10 + i), password: "password123", consent: true }, ip: "8.8.8.8" });
+  check("guessing class codes is rate limited", (await call(env, "/api/signup", { method: "POST", body: { username: "guessx", classCode: "TEST23", password: "password123", consent: true }, ip: "8.8.8.8" })).status === 429);
   check("logout kills the session", (await call(env, "/api/logout", { method: "POST", token: l.data.token })).status === 200 && (await call(env, "/api/me", { token: l.data.token })).status === 401);
 }
 {
@@ -333,7 +347,7 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
   const c = await typed(env, tok);
   const forC = await call(env, `/api/admin/submissions/${c.id}/external-prompt`, { token: adm });
   check("per-composition prompt has the topic, pictures, word count and numbered paragraphs", forC.status === 200 && /Being Courageous/.test(forC.data.prompt) && /A girl in a school uniform/.test(forC.data.prompt) && /\[P1\] Paragraph 1/.test(forC.data.prompt) && /Picture 1/.test(forC.data.prompt) && /STUDENT'S COMPOSITION \(\d+ words/.test(forC.data.prompt));
-  check("per-composition prompt contains no email or account id", !/pupil@example/.test(forC.data.prompt) && !new RegExp(sql(env).prepare("SELECT id FROM users WHERE email = ?").get("pupil@example.com").id).test(forC.data.prompt));
+  check("per-composition prompt contains no email or account id", !/pupil@example/.test(forC.data.prompt) && !new RegExp(sql(env).prepare("SELECT id FROM users WHERE username = ?").get("pupil").id).test(forC.data.prompt));
   check("pupils cannot fetch the prompt", (await call(env, `/api/admin/submissions/${c.id}/external-prompt`, { token: tok })).status === 403);
   const hw = (await call(env, "/api/submissions", { method: "POST", token: tok, body: { topicId: TOPIC, inputType: "handwritten", pages: 1 } })).data;
   check("no prompt for handwriting that has not been read yet", (await call(env, `/api/admin/submissions/${hw.id}/external-prompt`, { token: adm })).status === 400);
@@ -361,6 +375,39 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
   check("pupils cannot write external marking", (await call(env, `/api/admin/submissions/${c.id}/external-marking`, { method: "POST", token: tok, body: { text: "I give myself full marks please." } })).status === 403);
 }
 
+// ===== external AI marking registered as the official result =====
+{
+  const env = fresh({ admin_user: "teacher_admin", admin_password: "adminpass1" });
+  const tok = (await signup(env, "ext@example.com")).data.token;
+  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "teacher_admin", password: "adminpass1" } })).data.token;
+  const c = await typed(env, tok);
+  const jp = (await call(env, `/api/admin/submissions/${c.id}/external-prompt`, { token: adm })).data.jsonPrompt;
+  check("JSON prompt = the app's own grading contract + the composition", /Return ONLY one JSON object/.test(jp) && /Being Courageous/.test(jp) && /\[P1\] Paragraph 1/.test(jp) && !/FINAL MARKS/.test(jp));
+  const reg = (id, body, token) => call(env, `/api/admin/submissions/${id}/external-grade`, { method: "POST", token: token || adm, body });
+  check("pupils cannot register a marking", (await reg(c.id, { json: JSON.stringify(gradeReply()) }, tok)).status === 403);
+  check("garbage is refused with a helpful message", (await reg(c.id, { json: "FINAL MARKS: Content 15/18 and some more words to pass the length check ok" })).status === 400);
+  const before = (await call(env, "/api/progress", { token: tok })).data;
+  const ext = gradeReply();
+  const r1 = await reg(c.id, { source: "ChatGPT", json: "Here is the marking:\n```json\n" + JSON.stringify(ext) + "\n```\nHope that helps!" });
+  check("a fenced JSON reply is accepted and registered", r1.status === 200 && r1.data.submission.result && r1.data.submission.markedBy === "external:ChatGPT", r1.data);
+  const pup = (await call(env, `/api/submissions/${c.id}`, { token: tok })).data.submission;
+  check("the pupil sees the SAME result shape as an internal marking", pup.result.grade.areas && pup.result.grade.log && pup.result.total === pup.result.content.score + pup.result.language.score && pup.markedBy === undefined && pup.status === "complete" && pup.modelEssayState === "ready", pup.status);
+  const row = sql(env).prepare("SELECT marked_by, total_score, completed_at FROM submissions WHERE id = ?").get(c.id);
+  check("stored as the official marking (marked_by, total, completed_at)", row.marked_by === "external:ChatGPT" && row.total_score === pup.result.total && row.completed_at > 0);
+  const after = (await call(env, "/api/progress", { token: tok })).data;
+  check("it counts towards XP, the composition count and the skill map", after.xp.xp > before.xp.xp && after.counts.compositions === before.counts.compositions + 1 && after.mastery.length === 9, after.xp);
+  const an = (await call(env, "/api/admin/analytics", { token: adm }));
+  check("teacher analytics include it", an.status === 200 && JSON.stringify(an.data).length > 20);
+  const bad = gradeReply({ content: { score: 18, band: 5 } });
+  const r2 = await reg(c.id, { source: "Claude", json: JSON.stringify(bad) });
+  check("a second registration replaces the marking and keeps the model essay", r2.status === 200 && r2.data.submission.markedBy === "external:Claude" && r2.data.submission.modelEssay);
+  const short = await typed(env, tok);
+  const r3 = await reg(short.id, { source: "Gemini", json: JSON.stringify(gradeReply({ content: { score: 18, band: 5 } })) });
+  check("guard-rails still apply to external markings (clamped scores, total recomputed)", r3.status === 200 && r3.data.submission.result.total === r3.data.submission.result.content.score + r3.data.submission.result.language.score);
+  const hw = (await call(env, "/api/submissions", { method: "POST", token: tok, body: { topicId: TOPIC, inputType: "handwritten", pages: 1 } })).data;
+  check("no marking can be registered before the handwriting has been read", (await reg(hw.id, { json: JSON.stringify(ext) })).status === 400);
+}
+
 // ===== admin tools =====
 {
   const env = fresh({ admin_user: "teacher_admin", admin_password: "adminpass1" });
@@ -372,7 +419,7 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
   const list = await call(env, "/api/admin/users?q=kid", { token: adm });
   check("admin user search shows balance", list.data.users[0].credits === 5);
   await call(env, `/api/admin/users/${uid}/password`, { method: "POST", token: adm, body: { password: "brandnewpw1" } });
-  check("admin can reset a password", (await call(env, "/api/login", { method: "POST", body: { email: "kid@example.com", password: "brandnewpw1" } })).status === 200);
+  check("admin can reset a password", (await call(env, "/api/login", { method: "POST", body: { username: "kid", password: "brandnewpw1" } })).status === 200);
   const add = await call(env, "/api/admin/topics", { method: "POST", token: adm, body: { title: "A Surprise", pictures: [{ description: "A box on a doorstep." }] } });
   check("admin adds a topic", add.status === 200 && (await call(env, "/api/topics", { token: u.token })).data.topics.some((t) => t.title === "A Surprise"));
   await call(env, `/api/admin/topics/${add.data.id}`, { method: "DELETE", token: adm });
@@ -387,7 +434,7 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
   await call(env, `/api/submissions/${c.id}/start`, { method: "POST", token: u.token });
   await drive(env, u.token, c.id);
   const sub = await call(env, `/api/admin/submissions/${c.id}`, { token: adm });
-  check("admin sees marked-by and email", sub.data.submission.markedBy && sub.data.submission.userEmail === "kid@example.com");
+  check("admin sees marked-by and email", sub.data.submission.markedBy && sub.data.submission.username === "kid");
   check("gemini model setting reaches the API call", state.calls.some((k) => k.provider === "gemini" && /gemini-2\.5-pro/.test(k.url)));
   const h = await call(env, "/api/admin/ai-health", { token: adm });
   check("AI health reports usage", h.status === 200 && h.data.stats.windows.h24.total >= 1, h.data.stats);
@@ -515,6 +562,21 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
 
   // teacher switch: allow / disallow redrafts
   check("redrafts are allowed by default", (await call(env, "/api/admin/settings", { token: adm })).data.redraftEnabled === true && (await call(env, "/api/me", { token: u.token })).data.redraftEnabled === true);
+  { const bare = fresh({}); const raw = bare.PSLE_DB._raw; raw.exec("DROP TABLE topics");
+    const r = await call(bare, "/api/signup", { method: "POST", body: { username: "abc", classCode: "TEST23", password: "password123", consent: true } });
+    check("an empty database gives a clear 'run schema.sql' message, not a vague error", r.status === 500 && /schema\.sql/.test(r.data.error)); }
+  { // Gemini retires models: the default falls back by itself, but a model the teacher chose is respected
+    const e2 = fresh({ GEMINI_API_KEY: "k1" }); __resetGeminiMissingForTests(); state.geminiMissing = ["gemini-3.8-flash"]; state.calls = [];
+    const t2 = (await signup(e2, "fb@example.com")).data.token; const c2 = await typed(e2, t2);
+    await call(e2, `/api/submissions/${c2.id}/start`, { method: "POST", token: t2 }); const r2 = await drive(e2, t2, c2.id);
+    const g = state.calls.filter((c) => c.provider === "gemini").map((c) => c.url.match(/models\/([^:]+):/)[1]);
+    check("when the default Gemini model is 'not found', marking falls back to the next model by itself", r2.status === "complete" && g[0] === "gemini-3.8-flash" && g.includes("gemini-3.6-flash"));
+    state.geminiMissing = null; }
+  { const e3 = fresh({ admin_user: "teacher_admin", admin_password: "adminpass1" }); const a3 = (await call(e3, "/api/admin/login", { method: "POST", body: { username: "teacher_admin", password: "adminpass1" } })).data.token;
+    sql(e3).prepare("INSERT OR REPLACE INTO config (key,value) VALUES ('model_gemini','gemini-2.5-flash')").run();
+    check("an old saved gemini-2.5-flash counts as 'not chosen', so the new default and fallbacks apply", (await call(e3, "/api/admin/settings", { token: a3 })).data.ai.geminiModel === "gemini-3.8-flash");
+    await call(e3, "/api/admin/settings", { method: "POST", token: a3, body: { ai: { geminiModel: "gemini-3.8-flash" } } });
+    check("saving the default model stores nothing, so future default changes reach this school", sql(e3).prepare("SELECT value FROM config WHERE key='model_gemini'").get().value === ""); }
   check("the fun look (Inky) is on by default for pupils and in settings", (await call(env, "/api/me", { token: u.token })).data.mascot === true && (await call(env, "/api/admin/settings", { token: adm })).data.mascot === true);
   await call(env, "/api/admin/settings", { method: "POST", token: adm, body: { mascot: false } });
   check("the teacher can switch to the classic look and pupils see it", (await call(env, "/api/me", { token: u.token })).data.mascot === false && (await call(env, "/api/admin/settings", { token: adm })).data.mascot === false);
@@ -563,11 +625,11 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
   // analytics (teacher only)
   check("analytics is teacher-only", (await call(env, "/api/admin/analytics", { token: u.token })).status === 403 && (await call(env, "/api/admin/analytics")).status === 401);
   const an = (await call(env, "/api/admin/analytics", { token: adm })).data.analytics;
-  const mine = an.pupils.find((p) => p.email === "game@example.com");
+  const mine = an.pupils.find((p) => p.email === "game");
   check("analytics lists each pupil with XP, level, badges and recurring errors", mine && mine.compositions === 5 && mine.xp >= 60 && mine.badges.includes("habit_keeper") && mine.topErrors.length > 0 && an.totals.pupils === 2, mine);
   check("analytics: redraft impact, class weak spots, funnel and badge unlocks", an.growth.redraftImpact.pairs >= 1 && an.weak.errorTags.length > 0 && an.weak.lenses.length === 4 && an.engagement.funnel[0].count === 1 && an.engagement.badgeUnlocks.find((b) => b.id === "first_draft").pupils === 2);
   const csv = await call(env, "/api/admin/analytics.csv", { token: adm });
-  check("CSV export has a header and a row per pupil", csv.status === 200 && /text\/csv/.test(csv.headers.get("content-type")) && csv.text.split("\n")[0].startsWith("name,email") && /game@example.com/.test(csv.text) && csv.text.trim().split("\n").length === 3);
+  check("CSV export has a header and a row per pupil", csv.status === 200 && /text\/csv/.test(csv.headers.get("content-type")) && csv.text.split("\n")[0].startsWith("name,username") && /game/.test(csv.text) && csv.text.trim().split("\n").length === 3);
   const tp = await call(env, `/api/admin/pupil-progress/${(await me(u.token)).data.id}`, { token: adm });
   check("the teacher can open one pupil's XP and badges", tp.status === 200 && tp.data.xp.xp === mine.xp);
 
@@ -581,12 +643,115 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
   const { DatabaseSync } = await import("node:sqlite");
   const db = new DatabaseSync(":memory:");
   let v10 = fs.readFileSync(new URL("../schema.sql", import.meta.url), "utf8");
-  v10 = v10.replace(/,\n  hide_streak[^\n]*\n\);/, "\n);").replace(/,\n  parent_id[^\n]*\n\);/, "\n);").split("-- v1.1: the \"Try next time\"")[0];
+  v10 = v10.replace(/,\n  hide_streak[^\n]*\n\);/, "\n);").replace(/,\n  parent_id[\s\S]*?\n\);/, "\n);").split("-- v1.1: the \"Try next time\"")[0];
   db.exec(v10);
   check("the v1.0 stand-in has no v1.1 columns", !/hide_streak|parent_id/.test(db.prepare("SELECT group_concat(sql) AS s FROM sqlite_master").get().s));
   db.prepare("INSERT INTO users (id, email, display_name, pw_hash, created_at) VALUES ('u1','a@b.sg','A','x',1)").run();
   db.exec(fs.readFileSync(new URL("../migrations/v1_1.sql", import.meta.url), "utf8"));
   check("migration adds the columns and tables, keeps existing rows", db.prepare("SELECT hide_streak FROM users").get().hide_streak === 0 && db.prepare("SELECT COUNT(*) AS n FROM habits").get().n === 0 && db.prepare("SELECT COUNT(*) AS n FROM events").get().n === 0 && db.prepare("SELECT parent_id FROM submissions").all().length === 0);
+}
+
+// ===== v1.6: classes, class codes, teacher accounts, bulk pupils, AI confidence =====
+{
+  const env = fresh({ admin_user: "teacher_admin", admin_password: "adminpass1" });
+  const login = (username, password, ip) => call(env, "/api/admin/login", { method: "POST", body: { username, password }, ip });
+  const main = (await login("teacher_admin", "adminpass1")).data.token;
+  const A = (path, o) => call(env, "/api/admin" + path, { token: main, ...(o || {}) });
+  const clsA = (await A("/classes", { method: "POST", body: { name: "5 Integrity" } })).data;
+  const clsB = (await A("/classes", { method: "POST", body: { name: "6 Honour" } })).data;
+  check("admin creates classes with a 6-character code", /^[A-HJKMNP-Z2-9]{6}$/.test(clsA.code) && clsA.code !== clsB.code, clsA);
+  check("duplicate class name refused", (await A("/classes", { method: "POST", body: { name: "5 integrity" } })).status === 409);
+  const t1 = (await A("/teachers", { method: "POST", body: { username: "Ms.Tan", displayName: "Ms Tan", classIds: [clsA.id] } })).data;
+  check("admin creates a teacher with a generated temporary password", t1.username === "ms.tan" && t1.tempPassword.length === 8, t1);
+  check("a teacher cannot take the main admin's username", (await A("/teachers", { method: "POST", body: { username: "TEACHER_ADMIN" } })).status === 400);
+  const tl = await login("ms.tan", t1.tempPassword);
+  check("the teacher signs in with the temporary password and is told to change it", tl.status === 200 && tl.data.role === "admin" && tl.data.teacher === true && tl.data.mustChange === true);
+  const tt = tl.data.token, T = (path, o) => call(env, "/api/admin" + path, { token: tt, ...(o || {}) });
+  check("until they change it, everything else is refused", (await T("/overview")).status === 403 && (await T("/classes")).status === 403);
+  check("the new password must differ and be 8+ characters", (await T("/me/password", { method: "POST", body: { current: t1.tempPassword, password: t1.tempPassword } })).status === 400 && (await T("/me/password", { method: "POST", body: { current: t1.tempPassword, password: "short" } })).status === 400 && (await T("/me/password", { method: "POST", body: { current: "wrong", password: "mynewpass99" } })).status === 403);
+  check("the teacher sets their own password", (await T("/me/password", { method: "POST", body: { current: t1.tempPassword, password: "mynewpass99" } })).status === 200 && (await login("ms.tan", t1.tempPassword)).status === 403 && (await login("ms.tan", "mynewpass99")).data.mustChange === false);
+  check("a teacher cannot see classes they are not assigned to", (await T("/classes")).data.classes.length === 1 && (await T("/classes")).data.classes[0].name === "5 Integrity");
+  check("teachers cannot create classes, teachers, or open settings and AI health", (await T("/classes", { method: "POST", body: { name: "x" } })).status === 403 && (await T("/teachers")).status === 403 && (await T("/settings")).status === 403 && (await T("/ai-health")).status === 403);
+  // pupils: one in each class
+  const su = (u, code) => call(env, "/api/signup", { method: "POST", body: { username: u, classCode: code, password: "password123", consent: true } });
+  const pA = (await su("pupil.a", clsA.code)).data.token, pB = (await su("pupil.b", clsB.code)).data.token;
+  const subA = await typed(env, pA), subB = await typed(env, pB);
+  await call(env, `/api/submissions/${subA.id}/start`, { method: "POST", token: pA }); await drive(env, pA, subA.id);
+  await call(env, `/api/submissions/${subB.id}/start`, { method: "POST", token: pB }); await drive(env, pB, subB.id);
+  const list = (await T("/submissions")).data.submissions;
+  check("the teacher's composition list only has their own class's pupils", list.length === 1 && list[0].username === "pupil.a");
+  check("and cannot open another class's composition", (await T(`/submissions/${subB.id}`)).status === 404 && (await T(`/submissions/${subA.id}`)).status === 200 && (await call(env, `/api/submissions/${subB.id}`, { token: tt })).status === 403);
+  check("the main admin sees both classes", (await A("/submissions")).data.submissions.length === 2);
+  const uids = Object.fromEntries(sql(env).prepare("SELECT username, id FROM users").all().map((r) => [r.username, r.id]));
+  check("a teacher cannot reset another class's pupil, or read their progress", (await T(`/users/${uids["pupil.b"]}/password`, { method: "POST", body: { generate: true } })).status === 404 && (await T(`/pupil-progress/${uids["pupil.b"]}`)).status === 404 && (await T(`/users/${uids["pupil.a"]}/password`, { method: "POST", body: { generate: true } })).data.password.length === 8);
+  check("users list and overview are scoped", (await T("/users")).data.users.length === 1 && (await T("/overview")).data.users === 1 && (await A("/overview")).data.users === 2);
+  const an = (await T("/analytics")).data.analytics;
+  check("analytics only include the teacher's pupils", an.pupils.length === 1 && an.pupils[0].email === "pupil.a");
+  check("a teacher cannot ask for another class's analytics", (await T(`/analytics?classId=${clsB.id}`)).status === 403 && (await A(`/analytics?classId=${clsB.id}`)).data.analytics.pupils.length === 1);
+  // re-roll
+  const old = clsA.code;
+  const rr = await T(`/classes/${clsA.id}/reroll`, { method: "POST" });
+  check("a teacher can re-roll their class code; the old code stops working at once", rr.status === 200 && rr.data.code !== old && (await su("late.a", old)).status === 403 && (await su("late.a", rr.data.code)).status === 200);
+  check("a teacher cannot re-roll another class's code", (await T(`/classes/${clsB.id}/reroll`, { method: "POST" })).status === 404);
+  // bulk
+  const bulk = await T(`/classes/${clsA.id}/pupils`, { method: "POST", body: { lines: "Aisha Rahman\nBen Lim, benlim, secretpass1\nCleo\n\nDup, benlim\nBad, a b, x" } });
+  check("bulk create makes accounts with usernames and passwords", bulk.status === 200 && bulk.data.created.length === 3 && bulk.data.created.every((x) => USERNAME_OK.test(x.username) && x.password.length >= 8) && bulk.data.created[1].username === "benlim" && bulk.data.created[1].password === "secretpass1", bulk.data);
+  check("bulk create reports the lines it skipped and why", bulk.data.skipped.length === 2 && bulk.data.skipped.every((x) => x.reason));
+  check("bulk usernames start with the first name", /^aisha\d+$/.test(bulk.data.created[0].username) && /^cleo\d+$/.test(bulk.data.created[2].username));
+  const lg = await call(env, "/api/login", { method: "POST", body: { username: bulk.data.created[0].username, password: bulk.data.created[0].password } });
+  check("a bulk-made pupil can sign in, is in the class and has the free credit", lg.status === 200 && lg.data.credits === 1 && sql(env).prepare("SELECT class_id, consent_at FROM users WHERE username = ?").get(bulk.data.created[0].username).class_id === clsA.id);
+  check("the card URL is the school's address", bulk.data.cardUrl === "https://plaininklab.englishgames.workers.dev/");
+  check("a teacher cannot bulk-add to another class", (await T(`/classes/${clsB.id}/pupils`, { method: "POST", body: { lines: "X Y" } })).status === 404);
+  check("bulk is capped at 60", (await T(`/classes/${clsA.id}/pupils`, { method: "POST", body: { lines: Array.from({ length: 61 }, (_, i) => "N" + i).join("\n") } })).status === 400);
+  // teacher management
+  check("admin assigns a class to a teacher and sees it", (await A(`/teachers/${t1.id}`, { method: "POST", body: { classIds: [clsA.id, clsB.id] } })).status === 200 && (await T("/classes")).data.classes.length === 2 && (await A("/teachers")).data.teachers[0].classIds.length === 2);
+  const rs = await A(`/teachers/${t1.id}`, { method: "POST", body: { resetPassword: true } });
+  check("admin resets a teacher's password (must change again)", rs.data.tempPassword.length === 8 && (await login("ms.tan", rs.data.tempPassword)).data.mustChange === true);
+  await A(`/teachers/${t1.id}`, { method: "POST", body: { active: false } });
+  check("a switched-off teacher cannot sign in, and a live session stops working", (await login("ms.tan", rs.data.tempPassword)).status === 403 && (await T("/overview")).status === 401);
+  check("moving a pupil to another class works for the admin", (await A(`/users/${uids["pupil.a"]}/class`, { method: "POST", body: { classId: clsB.id } })).status === 200 && sql(env).prepare("SELECT class_id FROM users WHERE username = 'pupil.a'").get().class_id === clsB.id);
+  check("the admin can delete a pupil account and their data", (await A(`/users/${uids["pupil.a"]}`, { method: "DELETE" })).status === 200 && !sql(env).prepare("SELECT 1 FROM users WHERE username = 'pupil.a'").get() && !sql(env).prepare("SELECT 1 FROM submissions WHERE id = ?").get(subA.id));
+}
+
+// ===== v1.6: AI score confidence (teacher-only; flag below 80%) =====
+{
+  const env = fresh({ admin_user: "teacher_admin", admin_password: "adminpass1" });
+  const adm = (await call(env, "/api/admin/login", { method: "POST", body: { username: "teacher_admin", password: "adminpass1" } })).data.token;
+  const tok = (await signup(env, "conf@example.com")).data.token;
+  await call(env, `/api/admin/users/${sql(env).prepare("SELECT id FROM users").get().id}/credits`, { method: "POST", token: adm, body: { delta: 10 } });
+  const mark = async (reply) => { state.grade = reply; const s = await typed(env, tok); await call(env, `/api/submissions/${s.id}/start`, { method: "POST", token: tok }); await drive(env, tok, s.id); return s.id; };
+  const hi = await mark(gradeReply({ confidence: { percent: 91, reasons: [] } }));
+  const lo = await mark(gradeReply({ confidence: { percent: 62, reasons: ["Sits on the Band 3/4 boundary", "Several unclear words"] } }));
+  const none = await mark(gradeReply({ confidence: undefined }));
+  const edge = await mark(gradeReply({ confidence: { percent: 80, reasons: [] } }));
+  const forPupil = (await call(env, `/api/submissions/${lo}`, { token: tok })).data.submission;
+  check("pupils never see the confidence (not in the result, not in the page data)", !/confidence/i.test(JSON.stringify(forPupil)));
+  const forTeacher = (await call(env, `/api/admin/submissions/${lo}`, { token: adm })).data.submission;
+  check("teachers see the percent, the reasons and the low flag", forTeacher.confidence.percent === 62 && forTeacher.confidence.low === true && forTeacher.confidence.reasons.length === 2);
+  check("91% and exactly 80% are not flagged; below 80 is", (await call(env, `/api/admin/submissions/${hi}`, { token: adm })).data.submission.confidence.low === false && (await call(env, `/api/admin/submissions/${edge}`, { token: adm })).data.submission.confidence.low === false);
+  check("a marking with no confidence still works and shows none", (await call(env, `/api/admin/submissions/${none}`, { token: adm })).data.submission.confidence === null && (await call(env, `/api/submissions/${none}`, { token: tok })).data.submission.status === "complete");
+  const lst = (await call(env, "/api/admin/submissions", { token: adm })).data.submissions;
+  check("the list carries confidence and can be filtered to the flagged ones", lst.find((x) => x.id === lo).confidence.low === true && (await call(env, "/api/admin/submissions?lowconf=1", { token: adm })).data.submissions.map((x) => x.id).join() === lo);
+  check("the overview counts flagged markings", (await call(env, "/api/admin/overview", { token: adm })).data.lowConfidence === 1);
+  const clamp = await mark(gradeReply({ confidence: { percent: 95, reasons: [] }, content: { score: 18, band: 5 }, areas: Object.fromEntries(Object.entries(gradeReply().areas).map(([k, v]) => [k, { ...v, band: 2 }])) }));
+  const cr = (await call(env, `/api/admin/submissions/${clamp}`, { token: adm })).data.submission;
+  check("if the guard-rails had to correct the AI's bands, its confidence is capped below 80 and says why", cr.warnings.includes("content_band_clamped") && cr.confidence.percent <= 70 && cr.confidence.low && /disagreed/.test(cr.confidence.reasons[0]), cr.confidence);
+  const ext = await typed(env, tok);
+  const reg = await call(env, `/api/admin/submissions/${ext.id}/external-grade`, { method: "POST", token: adm, body: { source: "ChatGPT", json: JSON.stringify(gradeReply({ confidence: { percent: 55, reasons: ["Unsure"] } })) } });
+  check("an external AI's confidence is stored too, and kept from the pupil", reg.data.submission.confidence.percent === 55 && !/confidence/i.test(JSON.stringify((await call(env, `/api/submissions/${ext.id}`, { token: tok })).data.submission)));
+  check("the marking prompt asks for the confidence and says it is teacher-only", /"confidence"/.test(GRADE_SYSTEM) && /teacher only/i.test(GRADE_SYSTEM));
+}
+
+// ===== v1.6 upgrade file: a v1.5 database + migrations/v1_6.sql =====
+{
+  const { DatabaseSync } = await import("node:sqlite");
+  const db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, display_name TEXT NOT NULL, pw_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'parent', consent_at INTEGER, created_at INTEGER NOT NULL, last_login_at INTEGER, hide_streak INTEGER NOT NULL DEFAULT 0); CREATE TABLE submissions (id TEXT PRIMARY KEY, user_id TEXT);");
+  db.prepare("INSERT INTO users (id, email, display_name, pw_hash, created_at) VALUES ('abcd1234-0000','Old.Pupil@x.sg','Old','x',1)").run();
+  db.prepare("INSERT INTO users (id, email, display_name, pw_hash, created_at) VALUES ('efgh5678-0000','other@x.sg','Other','x',1)").run();
+  db.exec(fs.readFileSync(new URL("../migrations/v1_6.sql", import.meta.url), "utf8"));
+  check("v1.6 migration gives old pupils unique usernames and keeps their rows", db.prepare("SELECT username FROM users ORDER BY id").all().map((r) => r.username).join() === "old.pupil-abcd,other-efgh" && db.prepare("SELECT COUNT(*) AS n FROM classes").get().n === 0);
+  check("and adds the confidence columns and the teacher tables", !!db.prepare("SELECT ai_confidence, confidence_note FROM submissions").all() && !!db.prepare("SELECT 1 FROM teachers").all() && !!db.prepare("SELECT 1 FROM class_teachers").all());
 }
 
 summary("backend");

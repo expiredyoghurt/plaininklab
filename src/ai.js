@@ -96,9 +96,14 @@ export function extractJson(text, validate) {
 }
 
 // ---- Models (admin can change them in Settings > AI; defaults mirror Chitchat) ----
-export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+// Used automatically, in order, only while the teacher has NOT chosen a Gemini model and the default answers "model not found"
+// (Google retires and restricts models; gemini-2.5-flash, the old default, is now limited to accounts that already used it).
+export const GEMINI_FALLBACK_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
+const geminiMissing = new Set(); // models that answered "not found" in this isolate: skipped next time
 export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
 export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
+export const __resetGeminiMissingForTests = () => geminiMissing.clear();
 export const WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 export const PROVIDER_IDS = ["gemini", "groq", "openrouter", "workers-ai"];
 export function isFreeOpenRouterModel(id) {
@@ -200,6 +205,15 @@ export function summariseAiStats(rows, now) {
 
 // ---- Providers ----
 async function callGemini(model, prompts, apiKey, signal) {
+  const tries = (model === DEFAULT_GEMINI_MODEL ? [model, ...GEMINI_FALLBACK_MODELS] : [model]).filter((m) => !geminiMissing.has(m));
+  let last = new AiError(AI_ERROR.MODEL_NOT_FOUND, "gemini: no model available");
+  for (const m of tries.length ? tries : [model]) {
+    try { return await callGeminiOnce(m, prompts, apiKey, signal); }
+    catch (e) { last = e; if (!(e instanceof AiError && e.category === AI_ERROR.MODEL_NOT_FOUND)) throw e; if (model === DEFAULT_GEMINI_MODEL) geminiMissing.add(m); }
+  }
+  throw last;
+}
+async function callGeminiOnce(model, prompts, apiKey, signal) {
   const parts = [];
   for (const im of prompts.images || []) parts.push({ inline_data: { mime_type: im.mimeType, data: im.base64 } });
   parts.push({ text: prompts.user });

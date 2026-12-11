@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Plain Ink Lab - PSLE Composition Coach - Guide v1.4.1</title>
+<html lang="en"><head><meta charset="utf-8"><title>Plain Ink Lab - PSLE Composition Coach - Guide v1.6.0</title>
 <style>
 @page { size: A4; margin: 24mm 16mm 20mm 16mm;
-  @top-right { content: "Plain Ink Lab  |  Guide v1.4.1"; font: 9pt Inter, sans-serif; color: #667085; padding-bottom: 3mm; border-bottom: 0.4mm solid #e6dfc8; vertical-align: bottom; width: 100%; text-align: right; }
+  @top-right { content: "Plain Ink Lab  |  Guide v1.6.0"; font: 9pt Inter, sans-serif; color: #667085; padding-bottom: 3mm; border-bottom: 0.4mm solid #e6dfc8; vertical-align: bottom; width: 100%; text-align: right; }
   @bottom-center { content: counter(page); font: 9pt Inter, sans-serif; color: #667085; } }
 @page cover { margin: 0; @top-right { content: none; border: 0 } @bottom-center { content: none } }
 @page toc { @top-left { content: "CONTENTS"; font: 700 9pt Inter, sans-serif; color: #667085; padding-bottom: 3mm; border-bottom: 0.4mm solid #e6dfc8; vertical-align: bottom; width: 100%; } }
@@ -65,6 +65,7 @@ figcaption::before { content: "Figure " counter(fig) ". "; font-weight: 700; }
 </table>
 <div class="note"><b class="h">Please note</b>Marks from the coach are <b>AI estimates</b> based on the published PSLE Continuous Writing rubric (36 marks). They are practice feedback, <b>not</b> official MOE marks. This guide describes <b>version 1.1</b> of the app. Credits cannot be bought: they come from the sign-up bonus and from your teacher.</div>
 <div class="note green"><b class="h">New in version 1.1: progress, redrafts and analytics</b>Pupils now earn <b>XP, levels, a weekly streak, skill medals and badges</b> for <b>improving</b>, not for high marks; they can <b>redraft</b> a marked composition and take on a <b>habit challenge</b>. Teachers get an <b>Analytics</b> tab (growth, class weak spots, engagement) and can set whether redrafts cost a credit.</div>
+<div class="note green"><b class="h">New in version 1.5.0: external marking counts, and fairer picture marking</b>Open a composition in <b>Compositions</b>: you now see exactly what the pupil sees. Under it, <b>Register an external AI’s marking</b>: copy the JSON prompt, paste it into another AI, paste its JSON reply back and register it. It is stored as the official marking, so XP, badges, the skill map and analytics all include it. The AI now marks <b>blind to the picture the pupil selected</b>: using another or an extra picture is never penalised, and marking leans positive. (Gemini default is gemini-3.8-flash with automatic fallbacks; if marking fails with "model not found", set a current model in <b>Settings, AI</b>.)</div><div class="note green"><b class="h">New in version 1.6.0: classes, class codes, teacher accounts and AI confidence</b><b>Sign-up needs a class code</b> and pupils sign in with a <b>username</b> (no email). In <b>Classes</b> each class has a code: <b>Re-roll code</b> replaces it at once. The main admin creates classes and <b>Teachers</b> (temporary password, changed at first sign-in); a teacher sees only their own classes. <b>Add pupils in bulk</b> makes accounts from a list of names and prints login cards with the website address, username and password. Compositions show an <b>AI confidence %</b> for teachers only; below 80% is flagged with a warning and a filter. On a new install, create a class first.</div>
 <div class="note green"><b class="h">New in version 1.4.1: safer teacher sign-in</b>The teacher user name and password are now two Cloudflare Worker secrets (<b>admin_user</b> and <b>admin_password</b>). There is no built-in user name any more, and no password in the database. Anyone updating must add both secrets, or teacher sign-in will say it is not set up yet.</div>
 <div class="note green"><b class="h">New in version 1.4: meet Inky</b>Pupils now meet <b>Inky</b>, a friendly ink jar with a cork and a quill. Inky says hello on the home screen, reads along while a composition is marked, cheers when pupils earn XP or a badge, and helps on the redraft screen. Inky never appears on marks, feedback text or the teacher console. The <b>teacher</b> decides: <b>Settings, Look and feel</b> switches between the fun look (the default) and the classic look.</div>
 <div class="note green"><b class="h">New in version 1.3: a class overview on the Overview tab</b>The Overview tab now opens with <b>Class at a glance</b>: four numbers, who may need a conversation, what to teach next and a weekly chart. The wording across the app is plainer, and phones and tablets get larger tap targets.</div>
@@ -97,14 +98,14 @@ figcaption::before { content: "Figure " counter(fig) ". "; font-weight: 700; }
 <h2 class="sec" id="p1-account">1. Create your account</h2>
 <ol>
 <li>Open the coach link and tap <b>Create account</b>.</li>
-<li>Type the name to show, your email and a password (at least 8 characters). Younger pupils should ask a parent or guardian to do this step.</li>
+<li>Type the <b>class code</b> your teacher gave you, choose a <b>username</b> and a password (at least 8 characters). Or your teacher may hand you a card with your username and password: then just sign in.</li>
 <li>Choose <b>Parent / guardian</b> or <b>Student</b>.</li>
 <li>Tick the box. It says that your writing is sent to AI services to be read and marked, that handwriting photos are deleted after 24 hours, and that you can delete things whenever you like.</li>
 <li>Tap <b>Create my account</b>. Your first composition is free (the school or organiser can change this).</li>
 </ol>
 <p>Next time, tap <b>Sign in</b>. You stay signed in on your device for 30 days unless you tap <b>Sign out</b>. On a shared computer, always sign out when you finish.</p>
 <div class="row2">
-<figure class="h90"><img src="shots/fig-01-create-account.png"><figcaption>Creating an account: your name, email and password, and a tick to agree.</figcaption></figure>
+<figure class="h90"><img src="shots/fig-01-create-account.png"><figcaption>Creating an account: class code, username and password, and a tick to agree.</figcaption></figure>
 <figure class="h90"><img src="shots/fig-02-home.png"><figcaption>Your home screen. Marked compositions show their score and band, and a label appears when your teacher has added a marking.</figcaption></figure>
 </div>
 
@@ -344,7 +345,7 @@ figcaption::before { content: "Figure " counter(fig) ". "; font-weight: 700; }
 <table>
 <tr><th style="width:42mm">I want to...</th><th>How</th></tr>
 <tr><td>Sign in</td><td>Sign-in page, <b>Teacher sign-in</b>, the teacher user name and password. The session lasts 6 hours.</td></tr>
-<tr><td>Find a pupil's composition</td><td><b>Compositions</b> tab: filter by status, or search by the pupil's email or topic, then tap <b>Open</b>. You see the score, which AI marked it and the pupil's text.</td></tr>
+<tr><td>Find a pupil's composition</td><td><b>Compositions</b> tab: filter by status, or search by the pupil's name, username or topic, then tap <b>Open</b>. You see the score, which AI marked it and the pupil's text.</td></tr>
 <tr><td>Give a pupil more credits</td><td><b>Users</b>, search, <b>± credits</b>. Enter a number (a minus sign takes credits away) and a short note. Credits cannot be bought.</td></tr>
 <tr><td>Help a pupil who forgot their password</td><td><b>Users</b>, then <b>Reset password</b>. Tell the pupil the new password.</td></tr>
 <tr><td>Add or change a topic</td><td><b>Topics</b>: title, tags and up to three pictures. For each picture, upload the real picture (left) and type a description (right). <b>Switch off</b> hides a topic. See "Adding topics and pictures" below.</td></tr>
@@ -380,7 +381,7 @@ figcaption::before { content: "Figure " counter(fig) ". "; font-weight: 700; }
 <tr><th style="width:42mm">Feature</th><th>How it works</th></tr>
 <tr><td>Light, Dark or Auto</td><td>The button at the top right cycles <b>Auto, Light, Dark</b>. It is remembered on that device only. Auto follows the device setting. Colours were checked for readable contrast in both themes.</td></tr>
 <tr><td>Left sidebar</td><td>On a screen about 1024 pixels wide or more, the console sections (Overview to Settings) are listed down the left and the content gets more room. On a tablet or phone you see the usual tabs.</td></tr>
-<tr><td>Present on the projector</td><td><b>Analytics</b>, then <b>Present</b>: larger text, wider tables and <b>pupil emails hidden</b>, so the class can look at the growth and weak-spot charts. Press <b>Present</b> again to switch off.</td></tr>
+<tr><td>Present on the projector</td><td><b>Analytics</b>, then <b>Present</b>: larger text, wider tables and <b>pupil usernames hidden</b>, so the class can look at the growth and weak-spot charts. Press <b>Present</b> again to switch off.</td></tr>
 <tr><td>Printing</td><td>Printing from the console or a result hides the sidebar and buttons and keeps table rows together.</td></tr>
 <tr><td>Keyboard and screen readers</td><td>A <b>Skip to main content</b> link appears when you press Tab, focus is clearly outlined, and every button and the skill map have text labels.</td></tr>
 </table>
@@ -530,7 +531,7 @@ npm run deploy</pre>
 <tr><th style="width:30mm">Tab</th><th>What it does</th></tr>
 <tr><td>Overview</td><td><b>Class at a glance</b> at the top: how many pupils wrote in the last 3 weeks, pieces marked this week, the class average, the redraft rate, pupils who may need a conversation (tap a name to open their skill map), what to teach next and a weekly bar chart. Below it is the system status: users, compositions by status, credits pupils still hold, open concerns, whether handwriting reading is on and which AI services are connected.</td></tr>
 <tr><td>Compositions</td><td>Search by status, email or topic. <b>Open</b> shows the status, tries, which AI marked it, the prompt version, any guard-rail notes, the score and the pupil's text. <b>Retry marking</b> restarts a failed or stuck composition (free for the user). The <b>External AI marking</b> form is here too.</td></tr>
-<tr><td>Users</td><td>Search by name or email. <b>± credits</b> adds or removes credits (with a note). <b>Reset password</b> sets a new password for a user who is locked out.</td></tr>
+<tr><td>Users</td><td>Search by name or username; change a pupil's class; <b>± credits</b> adds or removes credits (with a note). <b>New password card</b> makes a new password and a printable card for the pupil; <b>Delete</b> removes an account. The old Reset password text follows: sets a new password for a user who is locked out.</td></tr>
 <tr><td>Topics</td><td>Edit a topic's title, tags and up to three pictures: the <b>picture</b> on the left and its <b>description</b> (what the AI is told it shows) on the right. Add new topics. <b>Switch off</b> hides a topic from users without deleting past compositions.</td></tr>
 <tr><td>Analytics</td><td>Growth, class weak spots and engagement, plus <b>Export CSV</b>. See "Analytics" in Part 2.</td></tr>
 <tr><td>Concerns</td><td>Marking concerns sent by users. Open the composition, then mark the concern <b>Resolved</b>.</td></tr>

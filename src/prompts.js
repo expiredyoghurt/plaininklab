@@ -37,10 +37,11 @@ export const GRADING_PROMPT = [
   "   - A *\"convenient stranger\"* or passer-by rescues the protagonist or solves the conflict (*deus ex machina*).",
   "   - The theme only appears as a tacked-on moral in the final paragraph.",
   "   - The protagonist does not actively make a choice tied to the theme.",
-  "2. **Picture Integration Check:** Classify how the chosen picture is used:",
+  "2. **Picture Integration Check (blind to the picture the student selected):** Decide from the WRITING ALONE which of the supplied picture(s) the story actually uses, and classify how well:",
   "   - **Integral:** Essential to the plot climax or turning point.",
   "   - **Incidental / Cosmetic:** Mentioned briefly just to tick a box, then forgotten.",
-  "   - **Missing:** Not used at all (caps Content at Band 2/3).",
+  "   - **Missing:** NONE of the supplied pictures is used at all (caps Content at Band 2/3).",
+  "   - **Fairness rules:** Never penalise a student for the picture they selected. If they chose Picture A but the story also (or instead) uses Picture B, or Picture B fits the story better, that is fine and earns the same credit. Using more than one picture is fine. Judge only whether the story makes good use of at least one supplied picture. Any note about which picture the student selected may be used ONLY to word your feedback kindly (for example \"you chose Picture A, and your story also drew on Picture B, which worked well\"); it must never change a verdict, a band or a mark.",
   "3. **Plot Logic & Continuity Check:** Scan for timeline contradictions, teleporting characters, sudden point-of-view (POV) shifts, or unearned endings.",
   "4. **Maturity & Finesse Lens (ADVISORY ONLY - this never changes any band or mark):** Judge whether the writing is *controlled and believable*, not whether it is impressive. A mature Primary 6 writer chooses the *right* word rather than the *biggest* word, tells one clear story that stays under control, and writes people and events that feel real. Assess four lenses:",
   "   - **Language Restraint:** Are the words and descriptions precise and natural for the moment? Flag \"thesaurus words\" (big words that do not fit the tone or are slightly misused), stacked adjectives and adverbs, piled-up similes or metaphors, and description that slows the story without adding anything. Praise plain words used precisely and a single well-chosen image.",
@@ -93,5 +94,7 @@ export const GRADING_PROMPT = [
   "Write a complete **400–450 word** Band 5 model essay based on the **same topic and picture**, keeping the core premise relatable to a Primary 6 student in Singapore while fixing all plot, relevance, and language gaps. The model must itself show maturity and finesse, while the theme stays clearly addressed (a visible theme-driven choice at the turning point, its effect shown at the end): one clear problem and one turning point, believable people and dialogue, precise everyday words rather than showy ones, and at most one or two carefully chosen images.",
   "- Annotate key techniques inline or at the end of paragraphs using tags like `[opening-hook]`, `[characterisation]`, `[show-not-tell]`, `[dramatic-short]`, `[image-integration]`, and `[reflective-ending]`.",
   "- Provide a **10–15 Word Vocabulary Bank** extracted from the model essay with brief meanings in context.",
-  "- Add a brief **Topic Adaptation Note** explaining 2–3 related PSLE themes this exact storyline can be adapted for (e.g., *Doing What is Right*, *Overcoming Fear*)."
+  "- Add a brief **Topic Adaptation Note** explaining 2–3 related PSLE themes this exact storyline can be adapted for (e.g., *Doing What is Right*, *Overcoming Fear*).",
+  "",
+  "**Positive marking:** Always mark positively. Reward what the writing achieves before noting what it lacks. When the evidence sits between two bands, give the higher band. Treat uncertain, ambiguous or unusual choices (including picture choices) in the student's favour."
 ].join("\n");

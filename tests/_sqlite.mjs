@@ -67,7 +67,16 @@ export function fastSleep() { globalThis.setTimeout = (fn, ms, ...a) => realST(f
 const realLog = console.log;
 export function quietAi() { console.log = (...a) => { if (typeof a[0] === "string" && (a[0].startsWith("[ai-attempt]") || a[0].startsWith("[pipeline]"))) return; realLog(...a); }; console.error = () => {}; }
 
+// v1.6: pupils sign up with a class code and a username. Tests still think in "emails": the part before the @ becomes the username.
+export const TEST_CLASS_CODE = "TEST23";
+export const usernameOf = (email) => String(email).split("@")[0].toLowerCase().replace(/[^a-z0-9._-]/g, "").padEnd(3, "x").slice(0, 20);
+export function ensureTestClass(env) {
+  const db = sql(env);
+  if (!db.prepare("SELECT 1 FROM classes WHERE code = ?").get(TEST_CLASS_CODE)) db.prepare("INSERT INTO classes (id, name, code, archived, created_at) VALUES (?, ?, ?, 0, ?)").run("11111111-1111-4111-8111-111111111111", "Test Class", TEST_CLASS_CODE, Date.now());
+  return "11111111-1111-4111-8111-111111111111";
+}
 export async function signup(env, email, extra) {
-  const r = await call(env, "/api/signup", { method: "POST", body: { email, password: "password123", displayName: "Mei Lin", consent: true, ...(extra || {}) } });
+  ensureTestClass(env);
+  const r = await call(env, "/api/signup", { method: "POST", body: { username: usernameOf(email), classCode: TEST_CLASS_CODE, password: "password123", displayName: "Mei Lin", consent: true, ...(extra || {}) } });
   return r;
 }

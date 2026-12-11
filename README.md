@@ -1,4 +1,4 @@
-# Plain Ink Lab - PSLE Composition Coach v1.4.1
+# Plain Ink Lab - PSLE Composition Coach v1.6.0
 
 A B2C web-app for Primary 5-6 pupils (and their parents). Type a composition, or photograph handwritten foolscap, and get:
 
@@ -8,7 +8,7 @@ A B2C web-app for Primary 5-6 pupils (and their parents). Type a composition, or
 - a **Band 5 model essay** (400-450 words) with technique tags, a vocabulary bank and a topic-adaptation note,
 - and, when the teacher adds one, a **second marking from a separate (external) AI** on its own tab.
 
-**Credits cannot be bought.** A pupil gets the sign-up credit(s) and the teacher adds more (teacher console > Users > +/- credits). There is no payment code, page, setting or table anywhere.
+**Credits cannot be bought.** A pupil gets the sign-up credit(s) and the teacher adds more (teacher console > Pupils > +/- credits). There is no payment code, page, setting or table anywhere.
 
 Built in the same style as **Just a Chit-Chat v8.0.4**: one Cloudflare Worker, D1 + KV, the same provider-aware AI chain, the hidden teacher sign-in (user name and password are Worker secrets), a scheduled job, plain-Node tests against real SQLite, and **no build step at deploy time**.
 
@@ -48,7 +48,7 @@ tests/                55 + 135 + 72 checks (grading, backend, page-in-jsdom)
 ### What is different from the first (Workflows) handoff, and why
 
 - **No Cloudflare Workflows, no AI Gateway.** The same three stages exist, but run Chitchat-style: the pupil's page calls `POST /api/submissions/:id/advance` and each call runs *one* stage inside its own request. A lock (`lock_until`) stops double runs and the cron finishes abandoned work. This keeps the stack identical to Chitchat (one Worker, easy to read and debug). The statuses and credit rules are exactly as in the handoff.
-- **Accounts are email + password** (PBKDF2-SHA256, 100,000 iterations), not magic links, because magic links need an email provider and a consent decision (same open question as Chitchat's digest email). **There is no self-service password reset yet**: admin can set a new password from Admin > Users.
+- **Accounts are username + password**, created with a class code or by a teacher (v1.6; no email is collected) (PBKDF2-SHA256, 100,000 iterations), not magic links, because magic links need an email provider and a consent decision (same open question as Chitchat's digest email). **There is no self-service password reset yet**: admin can set a new password from Admin > Users.
 - **The credit is reserved when marking starts** (also for handwriting), refunded once if marking fails, and refunded if a composition is deleted before it is graded. (The handoff said not to charge until a poor transcript is confirmed; reserving up-front is simpler and the refund covers the walk-away case. Easy to change in `reserveCredit`'s call site.)
 - **Failed -> admin "Retry" is free** for the user (the credit was already refunded) and can never refund twice.
 
@@ -109,8 +109,26 @@ It works on any composition, including ones the app could not mark (a failed mar
 
 ## User guide
 
-`docs/Plain-Ink-Lab-Guide.pdf` is the v1.4.1 guide for pupils, teachers and admins, with screenshots. It is rebuilt from
+`docs/Plain-Ink-Lab-Guide.pdf` is the v1.6.0 guide for pupils, teachers and admins, with screenshots. It is rebuilt from
 `docs/guide/guide.src.html` and real screenshots of the app (`tools/guide/`, see its README). Upgrading from v0.2 needs no database change.
+
+## v1.6.0: classes, class codes, teacher accounts, bulk pupils, AI confidence
+- **Sign-up needs a class code.** No valid code, no account. Each class has a 6-character code (no look-alike letters, e.g. `K7M2QX`); the pupil joins that class. Wrong guesses are rate-limited (15 per 15 minutes per connection); good sign-ups are not.
+- **Sign in with a username + password** (no email). Usernames are 3 to 20 characters: letters, numbers, `.` `-` `_`.
+- **Teachers can re-roll their class code** (Classes > Re-roll code): the old code stops working at once; pupils already in the class are not affected.
+- **The main admin (the Worker secrets) creates classes and teacher accounts.** Teachers get a generated temporary password and must choose their own at first sign-in. A teacher sees only the classes assigned to them: pupils, compositions, concerns, analytics, progress and password resets are all scoped. Settings, AI health and Teachers stay main-admin only. Admin > Teachers also switches teachers off, resets their password and changes their classes.
+- **Bulk-create pupils** (Classes > Add pupils in bulk): paste one name per line (or `Name, username, password`). Usernames and 8-character passwords are generated, and **login cards** are printed with `https://plaininklab.englishgames.workers.dev/`, the pupil's username and password. Passwords are only shown at that moment; the Pupils tab can make a new password card any time. Teachers can also move a pupil to another class and delete a pupil.
+- **AI score confidence %** (teachers only; never in anything a pupil receives): the marker states its own confidence and reasons; markings **below 80%** are flagged (Compositions list, filter, Overview count, and in the composition detail). If the guard-rails had to correct the AI's bands, its confidence is capped at 70% automatically. External AI markings carry it too. Self-reported confidence is a hint to look twice, not a measured error rate.
+- **Upgrading:** new installs run `schema.sql`. v1.1 to v1.5 databases run `migrations/v1_6.sql` once; existing pupils get a generated username and no class, so reset their password (Pupils tab) or delete test accounts. **A new install has no classes: sign in as the main admin and create one before pupils can sign up.**
+
+## v1.5.0: external AI marking counts, teacher sees the pupil's view, fairer picture marking
+- **Register an external AI's marking as the official result.** In Teacher console > Compositions > a composition, tap *Copy JSON prompt + composition*, paste it into ChatGPT/Claude/Gemini, then paste its JSON reply into *Register as official marking*. It goes through the same validation and guard-rails as the coach's own marking and is stored the same way (`marked_by` = `external:<AI>`), so XP, badges, the skill map, analytics and graphs all include it. Works on failed or stuck compositions too (no extra credit is charged) and can replace an earlier marking. The old free-text paste remains as an optional "second opinion" note.
+- **Teachers see what the pupil sees.** The composition detail now shows the pupil's own result screens (overview, essay with notes, feedback, model essay) above the admin tools.
+- **Picture marking is blind and fair.** The picture a pupil selected is given to the AI only as a feedback-only note after the composition. Using a different, additional or better-fitting picture is never penalised; only "no supplied picture used" caps Content. Marking leans positive: between two bands, the higher is given.
+
+## v1.4.2: Gemini "model not found" fix
+
+Google now limits `gemini-2.5-flash` (the old default) to accounts that used it before, so new keys got 404 "model not found". The default is now `gemini-3.8-flash`. While the teacher has not chosen a model, a "not found" answer falls back automatically to `gemini-3.6-flash`, `gemini-3.5-flash-lite`, then `gemini-2.5-flash` (remembered per isolate, so only the first request pays). A saved `gemini-2.5-flash` from an earlier Settings save counts as "not chosen". A model the teacher typed themselves is never swapped. Change it any time: Teacher console > Settings > AI > Gemini model. Model names change, so check https://ai.google.dev/gemini-api/docs/models if marking ever says "model not found" again.
 
 ## v1.4.1: teacher sign-in from Worker secrets
 

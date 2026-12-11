@@ -25,6 +25,8 @@ Log in at dash.cloudflare.com.
 
 ## Part 3. Create the tables (3 minutes)
 
+**Use `schema.sql` only.** Do not run anything from the `migrations/` folder on a new install: those files only upgrade an old database. Running one by mistake creates just a couple of tables (`habits`, `events`) and signup then fails with "Something went wrong". If that happened, simply run `schema.sql` now: it is safe on top of them.
+
 1. D1 > `psle-coach` > **Console** tab.
 2. On GitHub open `schema.sql`, click the **Copy raw file** button.
 3. Paste it all into the Cloudflare console and click **Execute**. If it complains about size, paste it in two or three pieces, in order, and execute each.
@@ -68,7 +70,7 @@ Note: the **Build** section also has its own "Variables and secrets". Those are 
 ## Part 7. Try it
 
 1. On the Worker's page click its address (`https://plain-ink-lab.<your-subdomain>.workers.dev`).
-2. Create a pupil account and check the sign-up credit appears.
+2. Teacher console > **Classes** > create a class (it gets a class code). Then sign up as a pupil with that code, or use **Add pupils in bulk**, and check the sign-up credit appears. Without a class there is no way for a pupil to sign up.
 3. Tap **Teacher sign-in**, enter your `admin_user` and `admin_password`. In the console open **Topics**, add a topic, then mark a test composition as a pupil.
 4. If the teacher sign-in says "not set up yet", a secret is missing or misspelt (Part 6).
 
@@ -82,7 +84,7 @@ Edit any file on GitHub (pencil, then **Commit changes**) and Cloudflare rebuild
 |---|---|
 | Build log: "name in your Wrangler configuration file must match the name of your Worker" | Make the Worker name and the `name` line in `wrangler.toml` identical (`plain-ink-lab`). |
 | Build log mentions `REPLACE_WITH_...` or an invalid binding id | Part 4 was not done or not committed. |
-| Page loads but sign-up says "no such table" | Part 3 was not run on the right database (`psle-coach`). |
+| Sign-up fails with "Something went wrong" or "database has no tables yet" | Part 3 was not run on the right database (`psle-coach`). |
 | Teacher sign-in: "not set up yet" | `admin_user` or `admin_password` is missing, or was added as Text, not Secret. |
 | Handwriting is not read | `GEMINI_API_KEY` is missing or wrong. |
 | A photo-bucket error | The bucket name must be exactly `psle-coach-uploads`. |

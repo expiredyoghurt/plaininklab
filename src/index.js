@@ -27,12 +27,12 @@ import { SEED_TOPICS } from "./seed-topics.js";
 import { VULGAR_WORDS } from "./vulgarity-list.js";
 import {
   AiError, AI_ERROR, runChain, noteAiStat, flushAiStats, loadAiStats, summariseAiStats, liveAiHealth,
-  DEFAULT_GEMINI_MODEL, DEFAULT_GROQ_MODEL, DEFAULT_OPENROUTER_MODEL, isFreeOpenRouterModel, PROVIDER_IDS, buildAiCandidates,
+  DEFAULT_GEMINI_MODEL, DEFAULT_GROQ_MODEL, DEFAULT_OPENROUTER_MODEL, isFreeOpenRouterModel, PROVIDER_IDS, buildAiCandidates, extractJson,
 } from "./ai.js";
 import {
   PROMPT_VERSION, OCR_SYSTEM, OCR_USER, normalizeOcr, GRADE_SYSTEM, buildGradeUser, normalizeGrade, applyGuardrails,
   MODEL_SYSTEM, buildModelUser, normalizeModelEssay, finalizeModelEssay, splitParagraphs, countWords, wordCountOfParagraphs,
-  DEFAULT_GRADING_SETTINGS, buildExternalPrompt, buildExternalPromptFor, EXTERNAL_BLANK_INPUT,
+  DEFAULT_GRADING_SETTINGS, buildExternalPrompt, buildExternalPromptFor, buildExternalJsonPromptFor, EXTERNAL_BLANK_INPUT,
 } from "./grading.js";
 
 import { progressFor, analyticsFor, habitMet, changeRatio, MIN_CHANGE, RATING_N, LENS_KEYS, AREA_KEYS, BADGES } from "./game.js";
@@ -114,6 +114,8 @@ async function rateLimit(env, name, who, max, windowSec) {
   await env.PSLE_DATA.put(key, String(n + 1), { expirationTtl: Math.max(60, windowSec * 2) });
   return true;
 }
+// Failed attempts only: a whole class signing up from one school connection must not lock itself out.
+const rateBlocked = async (env, name, who, max, windowSec) => Number((await env.PSLE_DATA.get(`rl:${name}:${who}:${Math.floor(now() / (windowSec * 1000))}`)) || 0) >= max;
 const clientIp = (request) => request.headers.get("cf-connecting-ip") || "local";
 
 // ---------- sessions ----------
@@ -128,7 +130,61 @@ async function startSession(env, data, ttl) {
   await env.PSLE_DATA.put(`session:${token}`, JSON.stringify({ ...data, createdAt: now() }), { expirationTtl: ttl });
   return token;
 }
-const isAdmin = (s) => !!s && s.role === "admin";
+const isAdmin = (s) => !!s && s.role === "admin"; // the main admin (Worker secrets) AND teacher accounts; teachers carry session.teacherId
+
+// ---------- v1.6: usernames, class codes, passwords for cards ----------
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L look-alikes
+const PW_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
+const randomFrom = (alpha, n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (x) => alpha[x % alpha.length]).join("");
+const normCode = (v) => String(v == null ? "" : v).toUpperCase().replace(/[^A-Z0-9]/g, "");
+const cleanUsername = (v) => String(v == null ? "" : v).trim().toLowerCase();
+const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,19}$/;
+const USERNAME_HELP = "Usernames are 3 to 20 characters: letters, numbers, dot, dash or underscore (no spaces).";
+const genPassword = () => randomFrom(PW_ALPHABET, 8);
+const LOW_CONFIDENCE = 80; // below this percent the teacher console flags the marking for a second look
+async function newClassCode(env) {
+  for (let i = 0; i < 20; i++) {
+    const code = randomFrom(CODE_ALPHABET, 6);
+    if (!(await env.PSLE_DB.prepare("SELECT 1 AS x FROM classes WHERE code = ?").bind(code).first())) return code;
+  }
+  throw new Error("could not make a class code");
+}
+async function teacherClassIds(env, teacherId) {
+  const { results } = await env.PSLE_DB.prepare("SELECT class_id FROM class_teachers WHERE teacher_id = ?").bind(teacherId).all();
+  return (results || []).map((r) => r.class_id);
+}
+// can this signed-in person open this composition? pupils: their own; main admin: all; teachers: pupils in their classes
+async function canSee(env, session, row) {
+  if (!row || !session) return false;
+  if (session.role === "user") return session.userId === row.user_id;
+  if (!isAdmin(session)) return false;
+  if (!session.teacherId) return true;
+  const u = await env.PSLE_DB.prepare("SELECT class_id FROM users WHERE id = ?").bind(row.user_id).first();
+  return !!u && !!u.class_id && (await teacherClassIds(env, session.teacherId)).includes(u.class_id);
+}
+async function uniqueUsername(env, base, taken) {
+  const b = (base.replace(/[^a-z]/g, "").slice(0, 12) || "pupil").padEnd(3, "x");
+  for (let i = 0; i < 40; i++) {
+    const cand = b + String(Math.floor(Math.random() * 90) + 10) + (i > 20 ? String(Math.floor(Math.random() * 10)) : "");
+    if (taken.has(cand)) continue;
+    if (!(await env.PSLE_DB.prepare("SELECT 1 AS x FROM users WHERE username = ?").bind(cand).first())) return cand;
+  }
+  throw new Error("could not make a username");
+}
+async function createPupil(env, { username, displayName, password, classId, consent }) {
+  const id = uid();
+  await env.PSLE_DB.prepare("INSERT INTO users (id, username, email, display_name, pw_hash, role, class_id, consent_at, created_at, last_login_at) VALUES (?, ?, ?, ?, ?, 'student', ?, ?, ?, ?)")
+    .bind(id, username, username + "@pupil.invalid", displayName, await hashPassword(password), classId, consent ? now() : null, now(), null).run();
+  const bonus = await getSignupBonus(env);
+  if (bonus > 0) await ledgerAdd(env, { userId: id, delta: bonus, reason: "signup_bonus", key: "signup:" + id });
+  return id;
+}
+async function deleteUserData(env, userId) {
+  const { results } = await env.PSLE_DB.prepare("SELECT id FROM submissions WHERE user_id = ?").bind(userId).all();
+  for (const s of results || []) await deleteSubmissionData(env, s.id);
+  for (const t of ["credit_ledger", "concerns", "habits", "events"]) await env.PSLE_DB.prepare("DELETE FROM " + t + " WHERE user_id = ?").bind(userId).run();
+  await env.PSLE_DB.prepare("DELETE FROM users WHERE id = ?").bind(userId).run();
+}
 
 // ---------- credits (append-only ledger) ----------
 async function creditBalance(env, userId) {
@@ -200,12 +256,13 @@ async function pupilProgress(env, userId) {
   out.redraftEnabled = await redraftsAllowed(env);
   return out;
 }
-async function analyticsData(env, days) {
-  const users = ((await env.PSLE_DB.prepare("SELECT id, display_name, email, hide_streak FROM users").all()).results || []);
-  const subs = await loadCompleted(env, null);
+async function analyticsData(env, days, classIds) {
+  const cf = classIds ? (classIds.length ? " WHERE class_id IN (" + classIds.map(() => "?").join(",") + ")" : " WHERE 0") : "";
+  const users = ((await env.PSLE_DB.prepare("SELECT id, display_name, username, class_id, hide_streak FROM users" + cf).bind(...(classIds || [])).all()).results || []);
+  const subs = (await loadCompleted(env, null)).filter((x) => !classIds || users.some((u) => u.id === x.user_id));
   const habits = ((await env.PSLE_DB.prepare("SELECT * FROM habits").all()).results || []);
   const events = ((await env.PSLE_DB.prepare("SELECT user_id, type, step, ref, created_at FROM events WHERE created_at >= ?").bind(now() - days * DAY_MS).all()).results || []);
-  const by = new Map(users.map((u) => [u.id, { id: u.id, name: u.display_name, email: u.email, hideStreak: !!u.hide_streak, subs: [], habits: [] }]));
+  const by = new Map(users.map((u) => [u.id, { id: u.id, name: u.display_name, email: u.username /* the pupil's username (field name kept for the analytics code) */, hideStreak: !!u.hide_streak, subs: [], habits: [] }]));
   for (const s of subs) { const p = by.get(s.user_id); if (p) p.subs.push(s); }
   for (const h of habits) { const p = by.get(h.user_id); if (p) { if (!h.met_submission) { const hit = habitMet(h, p.subs); if (hit) { h.met_submission = hit.id; h.met_at = hit.completed_at; } } p.habits.push(h); } }
   const cut = now() - days * DAY_MS;
@@ -214,7 +271,7 @@ async function analyticsData(env, days) {
 }
 const csvCell = (v) => { const t = String(v == null ? "" : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
 function analyticsCsv(a) {
-  const head = ["name", "email", "compositions", "redrafts", "first_total", "latest_total", "change", "xp", "level", "streak_weeks", "badges", "habits_met", "last_composition", "quiet", "stalled", "top_errors"];
+  const head = ["name", "username", "compositions", "redrafts", "first_total", "latest_total", "change", "xp", "level", "streak_weeks", "badges", "habits_met", "last_composition", "quiet", "stalled", "top_errors"];
   const lines = [head.join(",")];
   for (const r of a.pupils) lines.push([r.name, r.email, r.compositions, r.redrafts, r.firstTotal, r.lastTotal, r.change, r.xp, r.levelName, r.streak, r.badges.length, r.habitsMet, r.lastAt ? new Date(r.lastAt + 8 * 3600000).toISOString().slice(0, 10) : "", r.quiet ? "yes" : "", r.stalled ? "yes" : "", r.topErrors.map((e) => e.tag + " x" + e.n).join("; ")].map(csvCell).join(","));
   return lines.join("\n") + "\n";
@@ -228,7 +285,7 @@ async function getAiSettings(env) {
   const m = Object.fromEntries((results || []).map((r) => [r.key, r.value]));
   const allowed = parseJson(m.ai_allowed, null);
   return {
-    geminiModel: (m.model_gemini || "").trim() || DEFAULT_GEMINI_MODEL,
+    geminiModel: (/^(gemini-2\.5-flash)?$/.test((m.model_gemini || "").trim()) ? "" : m.model_gemini.trim()) || DEFAULT_GEMINI_MODEL, // the old default (saved automatically by earlier Settings saves) counts as "not chosen"
     groqModel: (m.model_groq || "").trim() || DEFAULT_GROQ_MODEL,
     openRouterModel: (m.model_openrouter || "").trim() || DEFAULT_OPENROUTER_MODEL,
     allowed: new Set(Array.isArray(allowed) ? allowed.filter((p) => PROVIDER_IDS.includes(p)) : PROVIDER_IDS),
@@ -286,6 +343,11 @@ async function dropRemovedTopicImages(env, before, after) {
 }
 
 // ---------- submissions: row <-> API ----------
+// v1.6: the marker's own confidence in its marks. Teacher-only: never part of what a pupil receives.
+function confidenceOf(row) {
+  if (row.ai_confidence == null) return null;
+  return { percent: row.ai_confidence, low: row.ai_confidence < LOW_CONFIDENCE, reasons: parseJson(row.confidence_note, []) };
+}
 function rowToSubmission(row, opts) {
   const admin = !!(opts && opts.admin);
   const grade = parseJson(row.grade, null);
@@ -298,16 +360,16 @@ function rowToSubmission(row, opts) {
     result: grade ? { total: row.total_score, content: { score: row.content_score, band: row.content_band }, language: { score: row.language_score, band: row.language_band }, grade } : null,
     modelEssay: essay,
   };
-  if (out.result) delete out.result.grade.warnings; // guard-rail notes are for the admin only
+  if (out.result) { delete out.result.grade.warnings; delete out.result.grade.confidence; } // guard-rail notes and the AI's confidence are for the teacher only
   if (row.ext_text && (admin || row.ext_shared)) {
     out.externalMarking = { source: row.ext_source, total: row.ext_total, content: row.ext_content, language: row.ext_language, text: row.ext_text, at: row.ext_at };
     if (admin) out.externalMarking.shared = !!row.ext_shared;
   }
-  if (admin) Object.assign(out, { userId: row.user_id, markedBy: row.marked_by, warnings: parseJson(row.warnings, []), promptVersion: row.prompt_version, tries: row.tries, errorMessage: row.error_message, userEmail: row.email });
+  if (admin) Object.assign(out, { userId: row.user_id, markedBy: row.marked_by, warnings: parseJson(row.warnings, []), promptVersion: row.prompt_version, tries: row.tries, errorMessage: row.error_message, username: row.username, pupilName: row.pupil_name, confidence: confidenceOf(row) });
   return out;
 }
 async function loadSubmission(env, id) {
-  return env.PSLE_DB.prepare("SELECT s.*, u.email AS email FROM submissions s LEFT JOIN users u ON u.id = s.user_id WHERE s.id = ?").bind(id).first();
+  return env.PSLE_DB.prepare("SELECT s.*, u.username AS username, u.display_name AS pupil_name FROM submissions s LEFT JOIN users u ON u.id = s.user_id WHERE s.id = ?").bind(id).first();
 }
 const ownsOrAdmin = (session, row) => !!row && !!session && (isAdmin(session) || (session.role === "user" && session.userId === row.user_id));
 
@@ -401,7 +463,9 @@ async function runGradeStage(env, row, budget) {
   noteAiStat("s.grading.ok");
   noteAiStat("u." + provider);
   const warnings = g.warnings; delete g.warnings;
+  const conf = g.confidence; delete g.confidence;
   await setStatus(env, row.id, "modelling", {
+    ai_confidence: conf ? conf.percent : null, confidence_note: conf ? JSON.stringify(conf.reasons) : null,
     grade: JSON.stringify(g), content_score: g.content.score, content_band: g.content.band, language_score: g.language.score, language_band: g.language.band,
     total_score: g.total, warnings: JSON.stringify(warnings), marked_by: provider, prompt_version: PROMPT_VERSION, word_count: g.word_count, tries: 0, error_message: null,
   });
@@ -537,33 +601,35 @@ async function handleRequest(request, env, ctx) {
     // ----- auth -----
     if (pathname === "/api/signup" && method === "POST") {
       const ip = clientIp(request);
-      if (!(await rateLimit(env, "signup", ip, 10, 3600))) return json({ error: "Too many sign-ups from this connection. Please try again later." }, 429);
+      if (!(await rateLimit(env, "signup", ip, 60, 3600))) return json({ error: "Too many sign-ups from this connection. Please try again later." }, 429);
+      if (await rateBlocked(env, "classcode", ip, 15, 900)) return json({ error: "Too many wrong class codes. Please wait a few minutes and ask your teacher for the code." }, 429);
       const b = await request.json().catch(() => ({}));
-      const email = String(b.email || "").trim().toLowerCase();
+      const code = normCode(b.classCode);
+      const cls = code.length === 6 ? await env.PSLE_DB.prepare("SELECT id, name FROM classes WHERE code = ? AND archived = 0").bind(code).first() : null;
+      if (!cls) await rateLimit(env, "classcode", ip, 15, 900); // counts wrong guesses only
+      if (!cls) return json({ error: "That class code isn't valid. Ask your teacher for your class's current code." }, 403);
+      const username = cleanUsername(b.username);
       const password = String(b.password || "");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return badRequest("Please enter a valid email address.");
+      if (!USERNAME_RE.test(username)) return badRequest(USERNAME_HELP);
+      if (scanVulgarity(username).clean !== username) return badRequest("Please choose a different username.");
       if (password.length < 8 || password.length > 200) return badRequest("Please choose a password of at least 8 characters.");
-      const name = scanVulgarity(cleanLine(b.displayName, 40)).clean;
-      if (!name) return badRequest("Please enter a name to show on your account.");
+      const name = scanVulgarity(cleanLine(b.displayName, 40) || username).clean || username;
       if (b.consent !== true) return badRequest("Please tick the box to agree to how we handle compositions and photos.");
-      if (await env.PSLE_DB.prepare("SELECT 1 AS x FROM users WHERE email = ?").bind(email).first()) return json({ error: "An account with this email already exists. Try signing in." }, 409);
-      const id = uid();
-      await env.PSLE_DB.prepare("INSERT INTO users (id, email, display_name, pw_hash, role, consent_at, created_at, last_login_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(id, email, name, await hashPassword(password), b.role === "student" ? "student" : "parent", now(), now(), now()).run();
-      const bonus = await getSignupBonus(env);
-      if (bonus > 0) await ledgerAdd(env, { userId: id, delta: bonus, reason: "signup_bonus", key: "signup:" + id });
+      if (await env.PSLE_DB.prepare("SELECT 1 AS x FROM users WHERE username = ?").bind(username).first()) return json({ error: "That username is taken. Please choose another." }, 409);
+      const id = await createPupil(env, { username, displayName: name, password, classId: cls.id, consent: true });
+      await env.PSLE_DB.prepare("UPDATE users SET last_login_at = ? WHERE id = ?").bind(now(), id).run();
       const token = await startSession(env, { role: "user", userId: id, name }, USER_SESSION_TTL);
       return json({ token, name, role: "user", credits: await creditBalance(env, id) });
     }
     if (pathname === "/api/login" && method === "POST") {
       const b = await request.json().catch(() => ({}));
-      const email = String(b.email || "").trim().toLowerCase();
+      const username = cleanUsername(b.username);
       const ip = clientIp(request);
-      if (!(await rateLimit(env, "login", email + "|" + ip, 10, 900))) return json({ error: "Too many tries. Please wait a few minutes and try again." }, 429);
-      const user = await env.PSLE_DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
+      if (!(await rateLimit(env, "login", username + "|" + ip, 10, 900))) return json({ error: "Too many tries. Please wait a few minutes and try again." }, 429);
+      const user = await env.PSLE_DB.prepare("SELECT * FROM users WHERE username = ?").bind(username).first();
       // always do a hash, so a missing account and a wrong password take the same time
       const ok = user ? await verifyPassword(user.pw_hash, String(b.password || "")) : (await pbkdf2("x", new Uint8Array(16), PBKDF2_ITERATIONS), false);
-      if (!ok) return json({ error: "That email and password don't match." }, 403);
+      if (!ok) return json({ error: "That username and password don't match." }, 403);
       await env.PSLE_DB.prepare("UPDATE users SET last_login_at = ? WHERE id = ?").bind(now(), user.id).run();
       const token = await startSession(env, { role: "user", userId: user.id, name: user.display_name }, USER_SESSION_TTL);
       return json({ token, name: user.display_name, role: "user", credits: await creditBalance(env, user.id) });
@@ -571,8 +637,16 @@ async function handleRequest(request, env, ctx) {
     if (pathname === "/api/admin/login" && method === "POST") {
       const b = await request.json().catch(() => ({}));
       if (!(await rateLimit(env, "admin", clientIp(request), 8, 900))) return json({ error: "Too many tries. Please wait a few minutes." }, 429);
-      // Teacher sign-in comes from two Worker secrets only: admin_user and admin_password (never stored in the database or the code)
+      // v1.6: a teacher account (created by the admin, stored hashed in the database) signs in here too
+      const tName = cleanUsername(b.username);
+      const teacher = tName ? await env.PSLE_DB.prepare("SELECT * FROM teachers WHERE username = ? AND active = 1").bind(tName).first() : null;
+      if (teacher && await verifyPassword(teacher.pw_hash, String(b.password || ""))) {
+        await env.PSLE_DB.prepare("UPDATE teachers SET last_login_at = ? WHERE id = ?").bind(now(), teacher.id).run();
+        return json({ token: await startSession(env, { role: "admin", teacherId: teacher.id, name: teacher.display_name }, ADMIN_SESSION_TTL), name: teacher.display_name, role: "admin", teacher: true, mustChange: !!teacher.must_change });
+      }
+      // The main admin sign-in comes from two Worker secrets only: admin_user and admin_password (never stored in the database or the code)
       const secretUser = typeof env.admin_user === "string" ? env.admin_user.trim() : "", secretPw = typeof env.admin_password === "string" ? env.admin_password : "";
+      if (teacher) return json({ error: "Not authorised." }, 403); // a teacher account with the wrong password
       if (!secretUser || !secretPw) return json({ error: "Teacher sign-in is not set up yet. The Worker secrets admin_user and admin_password are missing (see the README)." }, 500);
       const userOk = timingSafeEqualStr(String(b.username || "").trim().toLowerCase(), secretUser.toLowerCase());
       const pwOk = timingSafeEqualStr(String(b.password || ""), secretPw);
@@ -593,27 +667,28 @@ async function handleRequest(request, env, ctx) {
     }
     if (pathname.startsWith("/api/admin/")) {
       if (!isAdmin(session)) return json({ error: "Not authorised." }, 403);
-      return await handleAdmin(request, env, url, session);
+      let scope = null; // null = the main admin (sees everything); teachers see only their classes
+      if (session.teacherId) {
+        const t = await env.PSLE_DB.prepare("SELECT id, active, must_change FROM teachers WHERE id = ?").bind(session.teacherId).first();
+        if (!t || !t.active) return json({ error: "Please sign in first." }, 401);
+        if (t.must_change && !/^\/api\/admin\/me(\/password)?$/.test(pathname)) return json({ error: "Please choose your own password first.", mustChange: true }, 403);
+        scope = { teacherId: t.id, classIds: await teacherClassIds(env, t.id) };
+      }
+      return await handleAdmin(request, env, url, session, scope);
     }
     if (session.role !== "user") return json({ error: "Please sign in with your account." }, 403);
 
     // ----- the signed-in account -----
     if (pathname === "/api/me" && method === "GET") {
-      const u = await env.PSLE_DB.prepare("SELECT id, email, display_name, role FROM users WHERE id = ?").bind(session.userId).first();
+      const u = await env.PSLE_DB.prepare("SELECT u.id, u.username, u.display_name, u.role, c.name AS class_name FROM users u LEFT JOIN classes c ON c.id = u.class_id WHERE u.id = ?").bind(session.userId).first();
       if (!u) return json({ error: "Please sign in first." }, 401);
-      return json({ id: u.id, email: u.email, name: u.display_name, credits: await creditBalance(env, u.id), handwriting: handwritingAvailable(env), redraftCost: await getRedraftCost(env), redraftEnabled: await redraftsAllowed(env), mascot: await mascotOn(env) });
+      return json({ id: u.id, username: u.username, className: u.class_name || null, name: u.display_name, credits: await creditBalance(env, u.id), handwriting: handwritingAvailable(env), redraftCost: await getRedraftCost(env), redraftEnabled: await redraftsAllowed(env), mascot: await mascotOn(env) });
     }
     if (pathname === "/api/me" && method === "DELETE") {
       const b = await request.json().catch(() => ({}));
       const u = await env.PSLE_DB.prepare("SELECT * FROM users WHERE id = ?").bind(session.userId).first();
       if (!u || !(await verifyPassword(u.pw_hash, String(b.password || "")))) return json({ error: "That password isn't right." }, 403);
-      const { results } = await env.PSLE_DB.prepare("SELECT id FROM submissions WHERE user_id = ?").bind(u.id).all();
-      for (const s of results || []) await deleteSubmissionData(env, s.id);
-      await env.PSLE_DB.prepare("DELETE FROM credit_ledger WHERE user_id = ?").bind(u.id).run();
-      await env.PSLE_DB.prepare("DELETE FROM concerns WHERE user_id = ?").bind(u.id).run();
-      await env.PSLE_DB.prepare("DELETE FROM habits WHERE user_id = ?").bind(u.id).run();
-      await env.PSLE_DB.prepare("DELETE FROM events WHERE user_id = ?").bind(u.id).run();
-      await env.PSLE_DB.prepare("DELETE FROM users WHERE id = ?").bind(u.id).run();
+      await deleteUserData(env, u.id);
       await env.PSLE_DATA.delete("session:" + session.token);
       return json({ ok: true });
     }
@@ -661,12 +736,13 @@ async function handleRequest(request, env, ctx) {
     const m = /^\/api\/submissions\/([0-9a-f-]{36})(?:\/([a-z-]+)(?:\/(\d+))?)?$/.exec(pathname);
     if (m) {
       const row = await loadSubmission(env, m[1]);
-      if (!ownsOrAdmin(session, row)) return json({ error: "That composition wasn't found." }, 404);
+      if (!(await canSee(env, session, row))) return json({ error: "That composition wasn't found." }, 404);
       return await handleSubmissionRoute(request, env, session, row, m[2] || "", m[3] ? Number(m[3]) : null, method);
     }
     return json({ error: "Not found" }, 404);
   } catch (err) {
     console.error("Unhandled error", err && err.stack ? err.stack : err);
+    if (/no such table/i.test(String(err && err.message))) return json({ error: "The app's database has no tables yet. The person who installed it needs to run schema.sql on the database (see DEPLOY-GITHUB-CLOUDFLARE.md, Part 3)." }, 500);
     return json({ error: "Something went wrong on our side. Please try again." }, 500);
   }
 }
@@ -792,32 +868,63 @@ async function imagesAvailable(env, subId) {
 }
 
 // ---------- admin ----------
-async function handleAdmin(request, env, url, session) {
+async function handleAdmin(request, env, url, session, scope) {
   const p = url.pathname.replace(/^\/api\/admin/, "");
   const method = request.method;
   const body = async () => request.json().catch(() => ({}));
+  // ----- who is asking, and which pupils may they see? (teachers: only their classes) -----
+  const first = (sql, ...a) => env.PSLE_DB.prepare(sql).bind(...a).first();
+  const all = async (sql, ...a) => (await env.PSLE_DB.prepare(sql).bind(...a).all()).results || [];
+  const sc = (col) => { // SQL fragment limiting a user-id column to the teacher's classes
+    if (!scope) return { sql: "1", args: [] };
+    if (!scope.classIds.length) return { sql: "0", args: [] };
+    return { sql: col + " IN (SELECT id FROM users WHERE class_id IN (" + scope.classIds.map(() => "?").join(",") + "))", args: scope.classIds };
+  };
+  const classOk = (classId) => !scope || scope.classIds.includes(classId);
+  const pupilOk = async (userId) => { if (!scope) return true; const u = await first("SELECT class_id FROM users WHERE id = ?", userId); return !!u && !!u.class_id && scope.classIds.includes(u.class_id); };
+  const mainAdminOnly = () => (scope ? json({ error: "Only the main admin can do that." }, 403) : null);
+  const CARD_URL = "https://plaininklab.englishgames.workers.dev/";
+
+  if (p === "/me" && method === "GET") {
+    const classes = await all("SELECT c.id, c.name FROM classes c " + (scope ? "JOIN class_teachers ct ON ct.class_id = c.id WHERE ct.teacher_id = ? " : "") + "ORDER BY c.name", ...(scope ? [scope.teacherId] : []));
+    return json({ name: session.name, teacher: !!scope, classes, cardUrl: CARD_URL });
+  }
+  if (p === "/me/password" && method === "POST") {
+    if (!scope) return badRequest("The main admin password is a Worker secret: change it in the Cloudflare dashboard.");
+    const b = await body();
+    const t = await first("SELECT * FROM teachers WHERE id = ?", scope.teacherId);
+    if (!(await verifyPassword(t.pw_hash, String(b.current || "")))) return json({ error: "Your current password isn't right." }, 403);
+    const pw = String(b.password || "");
+    if (pw.length < 8 || pw.length > 200) return badRequest("The new password needs at least 8 characters.");
+    if (pw === String(b.current || "")) return badRequest("Please choose a password that is different from the temporary one.");
+    await env.PSLE_DB.prepare("UPDATE teachers SET pw_hash = ?, must_change = 0 WHERE id = ?").bind(await hashPassword(pw), t.id).run();
+    return json({ ok: true });
+  }
 
   if (p === "/overview" && method === "GET") {
     const c = async (sql, ...a) => Number((await env.PSLE_DB.prepare(sql).bind(...a).first()).n);
+    const su = sc("id"), ss = sc("user_id"), sx = sc("s.user_id");
     const byStatus = {};
-    for (const r of (await env.PSLE_DB.prepare("SELECT status, COUNT(*) AS n FROM submissions GROUP BY status").all()).results || []) byStatus[r.status] = Number(r.n);
+    for (const r of await all("SELECT status, COUNT(*) AS n FROM submissions s WHERE " + sx.sql + " GROUP BY status", ...sx.args)) byStatus[r.status] = Number(r.n);
     return json({
-      users: await c("SELECT COUNT(*) AS n FROM users"), submissions: byStatus,
-      credits: { outstanding: await c("SELECT COALESCE(SUM(delta),0) AS n FROM credit_ledger") },
-      openConcerns: await c("SELECT COUNT(*) AS n FROM concerns WHERE resolved = 0"),
-      handwriting: handwritingAvailable(env),
-      providers: buildAiCandidates(env, await getAiSettings(env)).map((x) => x.providerId + "/" + x.keyId),
+      users: await c("SELECT COUNT(*) AS n FROM users WHERE " + su.sql, ...su.args), submissions: byStatus,
+      credits: { outstanding: await c("SELECT COALESCE(SUM(delta),0) AS n FROM credit_ledger WHERE " + ss.sql, ...ss.args) },
+      openConcerns: await c("SELECT COUNT(*) AS n FROM concerns WHERE resolved = 0 AND " + ss.sql, ...ss.args),
+      lowConfidence: await c("SELECT COUNT(*) AS n FROM submissions s WHERE status = 'complete' AND ai_confidence IS NOT NULL AND ai_confidence < ? AND " + sx.sql, LOW_CONFIDENCE, ...sx.args),
+      handwriting: handwritingAvailable(env), teacher: !!scope,
+      providers: scope ? [] : buildAiCandidates(env, await getAiSettings(env)).map((x) => x.providerId + "/" + x.keyId),
     });
   }
   if (p === "/users" && method === "GET") {
     const q = "%" + cleanLine(url.searchParams.get("q") || "", 60).toLowerCase() + "%";
-    const { results } = await env.PSLE_DB.prepare("SELECT u.id, u.email, u.display_name, u.created_at, u.last_login_at, (SELECT COALESCE(SUM(delta),0) FROM credit_ledger WHERE user_id = u.id) AS credits, (SELECT COUNT(*) FROM submissions WHERE user_id = u.id) AS subs FROM users u WHERE LOWER(u.email) LIKE ? OR LOWER(u.display_name) LIKE ? ORDER BY u.created_at DESC LIMIT 100").bind(q, q).all();
-    return json({ users: results.map((r) => ({ id: r.id, email: r.email, name: r.display_name, createdAt: r.created_at, lastLoginAt: r.last_login_at, credits: Number(r.credits), submissions: Number(r.subs) })) });
+    const su = sc("u.id");
+    const results = await all("SELECT u.id, u.username, u.display_name, u.class_id, c.name AS class_name, u.created_at, u.last_login_at, (SELECT COALESCE(SUM(delta),0) FROM credit_ledger WHERE user_id = u.id) AS credits, (SELECT COUNT(*) FROM submissions WHERE user_id = u.id) AS subs FROM users u LEFT JOIN classes c ON c.id = u.class_id WHERE (LOWER(u.username) LIKE ? OR LOWER(u.display_name) LIKE ?) AND " + su.sql + " ORDER BY u.created_at DESC LIMIT 200", q, q, ...su.args);
+    return json({ users: results.map((r) => ({ id: r.id, username: r.username, name: r.display_name, classId: r.class_id, className: r.class_name, createdAt: r.created_at, lastLoginAt: r.last_login_at, credits: Number(r.credits), submissions: Number(r.subs) })) });
   }
   let m = /^\/users\/([0-9a-f-]{36})\/(credits|password)$/.exec(p);
   if (m && method === "POST") {
     const user = await env.PSLE_DB.prepare("SELECT id FROM users WHERE id = ?").bind(m[1]).first();
-    if (!user) return json({ error: "No such user." }, 404);
+    if (!user || !(await pupilOk(user.id))) return json({ error: "No such user." }, 404);
     const b = await body();
     if (m[2] === "credits") {
       const delta = clampInt(b.delta, -500, 500, 0);
@@ -825,31 +932,65 @@ async function handleAdmin(request, env, url, session) {
       await ledgerAdd(env, { userId: user.id, delta, reason: "admin_adjust", note: cleanLine(b.note, 120) || "admin", key: "admin:" + uid() });
       return json({ credits: await creditBalance(env, user.id) });
     }
-    const pw = String(b.password || "");
+    const pw = b.generate ? genPassword() : String(b.password || "");
     if (pw.length < 8) return badRequest("The new password needs at least 8 characters.");
     await env.PSLE_DB.prepare("UPDATE users SET pw_hash = ? WHERE id = ?").bind(await hashPassword(pw), user.id).run();
-    return json({ ok: true });
+    return json({ ok: true, ...(b.generate ? { password: pw } : {}) });
   }
   if (p === "/submissions" && method === "GET") {
     const status = url.searchParams.get("status") || "";
+    const low = url.searchParams.get("lowconf") === "1";
     const q = "%" + cleanLine(url.searchParams.get("q") || "", 60).toLowerCase() + "%";
-    const { results } = await env.PSLE_DB.prepare("SELECT s.id, s.topic_title, s.status, s.input_type, s.total_score, s.marked_by, s.tries, s.error_message, s.created_at, u.email FROM submissions s LEFT JOIN users u ON u.id = s.user_id WHERE (? = '' OR s.status = ?) AND (LOWER(u.email) LIKE ? OR LOWER(s.topic_title) LIKE ?) ORDER BY s.created_at DESC LIMIT 100").bind(status, status, q, q).all();
-    return json({ submissions: results.map((r) => ({ id: r.id, topic: r.topic_title, status: r.status, inputType: r.input_type, total: r.total_score, markedBy: r.marked_by, tries: r.tries, error: r.error_message, createdAt: r.created_at, email: r.email })) });
+    const sx = sc("s.user_id");
+    const results = await all("SELECT s.id, s.topic_title, s.status, s.input_type, s.total_score, s.marked_by, s.tries, s.error_message, s.created_at, s.ai_confidence, u.username, u.display_name FROM submissions s LEFT JOIN users u ON u.id = s.user_id WHERE (? = '' OR s.status = ?) AND (LOWER(u.username) LIKE ? OR LOWER(u.display_name) LIKE ? OR LOWER(s.topic_title) LIKE ?) AND (? = 0 OR (s.ai_confidence IS NOT NULL AND s.ai_confidence < ?)) AND " + sx.sql + " ORDER BY s.created_at DESC LIMIT 100", status, status, q, q, q, low ? 1 : 0, LOW_CONFIDENCE, ...sx.args);
+    return json({ submissions: results.map((r) => ({ id: r.id, topic: r.topic_title, status: r.status, inputType: r.input_type, total: r.total_score, markedBy: r.marked_by, tries: r.tries, error: r.error_message, createdAt: r.created_at, username: r.username, pupilName: r.display_name, confidence: r.ai_confidence == null ? null : { percent: r.ai_confidence, low: r.ai_confidence < LOW_CONFIDENCE } })) });
   }
   if (p === "/external-prompt" && method === "GET") {
     const gs = await getGradingSettings(env);
     return json({ prompt: buildExternalPrompt(gs), blankInput: EXTERNAL_BLANK_INPUT, hardCapWords: gs.hardCapWords, softCapWords: gs.softCapWords });
   }
-  m = /^\/submissions\/([0-9a-f-]{36})(?:\/(retry|external-prompt|external-marking))?$/.exec(p);
+  m = /^\/submissions\/([0-9a-f-]{36})(?:\/(retry|external-prompt|external-marking|external-grade))?$/.exec(p);
   if (m) {
     const row = await loadSubmission(env, m[1]);
-    if (!row) return json({ error: "No such composition." }, 404);
+    if (!row || !(await pupilOk(row.user_id))) return json({ error: "No such composition." }, 404);
     if (!m[2] && method === "GET") return json({ submission: rowToSubmission(row, { admin: true }), imagesAvailable: await imagesAvailable(env, row.id) });
     if (m[2] === "external-prompt" && method === "GET") {
       const paragraphs = parseJson(row.paragraphs, []);
       if (!paragraphs.length) return badRequest("This composition has no text yet (handwriting has not been read).");
       const sub = { ...row, paragraphs, pictures: parseJson(row.pictures, []) };
-      return json({ prompt: buildExternalPromptFor(sub, await getGradingSettings(env)) });
+      const gs = await getGradingSettings(env);
+      return json({ prompt: buildExternalPromptFor(sub, gs), jsonPrompt: buildExternalJsonPromptFor(sub, gs) });
+    }
+    if (m[2] === "external-grade" && method === "POST") {
+      // Registers an outside AI's marking as the OFFICIAL result: same validation, guard-rails and storage as the app's own marking,
+      // so XP, badges, the skill map, analytics and graphs all pick it up.
+      const b = await body();
+      const paragraphs = parseJson(row.paragraphs, []);
+      if (!paragraphs.length) return badRequest("This composition has no text yet (handwriting has not been read).");
+      const raw = String(b.json == null ? "" : b.json).trim();
+      if (raw.length < 50) return badRequest("Please paste the JSON reply from the external AI.");
+      if (raw.length > 120000) return badRequest("That's too long to be a marking. Please paste only the JSON.");
+      let g;
+      try {
+        const first = raw.indexOf("{"), last = raw.lastIndexOf("}");
+        g = applyGuardrails(extractJson(first >= 0 && last > first ? raw.slice(first, last + 1) : raw, normalizeGrade), paragraphs, await getGradingSettings(env));
+      } catch (e) {
+        return badRequest("That reply isn't a valid marking: " + ((e && e.message) || "unreadable") + ". Make sure the external AI used the JSON prompt (not the plain-text one) and that you pasted its whole reply.");
+      }
+      const warnings = g.warnings; delete g.warnings;
+      const conf = g.confidence; delete g.confidence;
+      const source = cleanLine(b.source, 40) || "External AI";
+      const hasEssay = !!row.model_essay;
+      await env.PSLE_DB.prepare("UPDATE submissions SET lock_until = NULL WHERE id = ?").bind(row.id).run();
+      await setStatus(env, row.id, hasEssay ? "complete" : "modelling", {
+        ai_confidence: conf ? conf.percent : null, confidence_note: conf ? JSON.stringify(conf.reasons) : null,
+        grade: JSON.stringify(g), content_score: g.content.score, content_band: g.content.band, language_score: g.language.score, language_band: g.language.band,
+        total_score: g.total, warnings: JSON.stringify(warnings), marked_by: "external:" + source, prompt_version: PROMPT_VERSION, word_count: g.word_count, tries: 0, error_message: null,
+        ...(hasEssay && !row.completed_at ? { completed_at: now() } : {}),
+      });
+      let after = await loadSubmission(env, row.id);
+      if (!hasEssay) { try { await advanceSubmission(env, row.id); after = await loadSubmission(env, row.id); } catch (e) { /* the model essay is a bonus; cron retries */ } }
+      return json({ ok: true, submission: rowToSubmission(after, { admin: true }) });
     }
     if (m[2] === "external-marking" && method === "POST") {
       const b = await body();
@@ -878,6 +1019,128 @@ async function handleAdmin(request, env, url, session) {
       await env.PSLE_DB.prepare("UPDATE submissions SET lock_until = NULL WHERE id = ?").bind(row.id).run();
       await setStatus(env, row.id, stage, { tries: 0, error_message: null });
       return json(await advanceSubmission(env, row.id));
+    }
+  }
+  // ===== v1.6: classes, class codes, teachers, bulk pupils =====
+  if (p === "/classes" && method === "GET") {
+    const rows = await all("SELECT c.* FROM classes c ORDER BY c.archived, c.name");
+    const out = [];
+    for (const c of rows) {
+      if (!classOk(c.id)) continue;
+      const teachers = scope ? [] : await all("SELECT t.id, t.display_name, t.username FROM teachers t JOIN class_teachers ct ON ct.teacher_id = t.id WHERE ct.class_id = ? ORDER BY t.display_name", c.id);
+      out.push({ id: c.id, name: c.name, code: c.code, archived: !!c.archived, pupils: Number((await first("SELECT COUNT(*) AS n FROM users WHERE class_id = ?", c.id)).n), teachers: teachers.map((t) => ({ id: t.id, name: t.display_name, username: t.username })) });
+    }
+    return json({ classes: out, cardUrl: CARD_URL });
+  }
+  if (p === "/classes" && method === "POST") {
+    if (scope) return mainAdminOnly();
+    const b = await body(); const name = cleanLine(b.name, 40);
+    if (!name) return badRequest("Please give the class a name.");
+    if (await first("SELECT 1 AS x FROM classes WHERE LOWER(name) = ? AND archived = 0", name.toLowerCase())) return json({ error: "There is already a class with that name." }, 409);
+    const id = uid(), code = await newClassCode(env);
+    await env.PSLE_DB.prepare("INSERT INTO classes (id, name, code, archived, created_at) VALUES (?, ?, ?, 0, ?)").bind(id, name, code, now()).run();
+    return json({ id, name, code });
+  }
+  m = /^\/classes\/([0-9a-f-]{36})(?:\/(reroll|pupils|rename|archive))?$/.exec(p);
+  if (m) {
+    const cls = await first("SELECT * FROM classes WHERE id = ?", m[1]);
+    if (!cls || !classOk(cls.id)) return json({ error: "No such class." }, 404);
+    if (m[2] === "reroll" && method === "POST") {
+      const code = await newClassCode(env);
+      await env.PSLE_DB.prepare("UPDATE classes SET code = ? WHERE id = ?").bind(code, cls.id).run();
+      return json({ code });
+    }
+    if (m[2] === "rename" && method === "POST") {
+      if (scope) return mainAdminOnly();
+      const name = cleanLine((await body()).name, 40); if (!name) return badRequest("Please give the class a name.");
+      await env.PSLE_DB.prepare("UPDATE classes SET name = ? WHERE id = ?").bind(name, cls.id).run(); return json({ ok: true });
+    }
+    if (m[2] === "archive" && method === "POST") {
+      if (scope) return mainAdminOnly();
+      const on = (await body()).archived !== false;
+      await env.PSLE_DB.prepare("UPDATE classes SET archived = ? WHERE id = ?").bind(on ? 1 : 0, cls.id).run(); return json({ ok: true, archived: on });
+    }
+    if (m[2] === "pupils" && method === "POST") {
+      const b = await body();
+      const lines = String(b.lines == null ? "" : b.lines).replace(/\r/g, "").split("\n").map((x) => x.trim()).filter(Boolean);
+      if (!lines.length) return badRequest("Type or paste one pupil name per line.");
+      if (lines.length > 60) return badRequest("Please do at most 60 pupils at a time.");
+      if (cls.archived) return badRequest("This class is archived.");
+      const created = [], skipped = [], taken = new Set();
+      for (const line of lines) {
+        const [rawName, rawUser, rawPw] = line.split(/[,\t]/).map((x) => x.trim());
+        const name = cleanLine(rawName, 40);
+        if (!name) { skipped.push({ line, reason: "no name" }); continue; }
+        let username = cleanUsername(rawUser);
+        if (username) {
+          if (!USERNAME_RE.test(username)) { skipped.push({ line, reason: "username must be 3-20 letters, numbers, . - _" }); continue; }
+          if (taken.has(username) || await first("SELECT 1 AS x FROM users WHERE username = ?", username)) { skipped.push({ line, reason: "username already used" }); continue; }
+        } else username = await uniqueUsername(env, name.split(/\s+/)[0].toLowerCase(), taken);
+        const password = rawPw ? rawPw : genPassword();
+        if (password.length < 8 || password.length > 200) { skipped.push({ line, reason: "password needs 8+ characters" }); continue; }
+        taken.add(username);
+        await createPupil(env, { username, displayName: name, password, classId: cls.id, consent: false });
+        created.push({ name, username, password });
+      }
+      return json({ created, skipped, className: cls.name, cardUrl: CARD_URL });
+    }
+    return json({ error: "Not found" }, 404);
+  }
+  m = /^\/users\/([0-9a-f-]{36})\/class$/.exec(p);
+  if (m && method === "POST") {
+    const classId = String((await body()).classId || "");
+    const target = await first("SELECT id FROM classes WHERE id = ? AND archived = 0", classId);
+    if (!target || !classOk(classId) || !(await pupilOk(m[1]) || (!scope && await first("SELECT 1 AS x FROM users WHERE id = ?", m[1])))) return json({ error: "No such pupil or class." }, 404);
+    await env.PSLE_DB.prepare("UPDATE users SET class_id = ? WHERE id = ?").bind(classId, m[1]).run();
+    return json({ ok: true });
+  }
+  m = /^\/users\/([0-9a-f-]{36})$/.exec(p);
+  if (m && method === "DELETE") {
+    if (!(await pupilOk(m[1])) || !(await first("SELECT 1 AS x FROM users WHERE id = ?", m[1]))) return json({ error: "No such pupil." }, 404);
+    await deleteUserData(env, m[1]);
+    return json({ ok: true });
+  }
+  if (p === "/teachers" && method === "GET") {
+    if (scope) return mainAdminOnly();
+    const rows = await all("SELECT * FROM teachers ORDER BY display_name");
+    const out = [];
+    for (const t of rows) out.push({ id: t.id, username: t.username, name: t.display_name, active: !!t.active, mustChange: !!t.must_change, lastLoginAt: t.last_login_at, classIds: await teacherClassIds(env, t.id) });
+    return json({ teachers: out });
+  }
+  if (p === "/teachers" && method === "POST") {
+    if (scope) return mainAdminOnly();
+    const b = await body();
+    const username = cleanUsername(b.username), name = cleanLine(b.displayName, 40) || username;
+    if (!USERNAME_RE.test(username)) return badRequest(USERNAME_HELP);
+    if (typeof env.admin_user === "string" && username === env.admin_user.trim().toLowerCase()) return badRequest("That username is reserved for the main admin.");
+    if (await first("SELECT 1 AS x FROM teachers WHERE username = ?", username)) return json({ error: "A teacher with that username already exists." }, 409);
+    const temp = String(b.password || "") || genPassword();
+    if (temp.length < 8) return badRequest("The temporary password needs at least 8 characters.");
+    const id = uid();
+    await env.PSLE_DB.prepare("INSERT INTO teachers (id, username, display_name, pw_hash, must_change, active, created_at) VALUES (?, ?, ?, ?, 1, 1, ?)").bind(id, username, name, await hashPassword(temp), now()).run();
+    for (const cid of Array.isArray(b.classIds) ? b.classIds : []) if (await first("SELECT 1 AS x FROM classes WHERE id = ?", String(cid))) await env.PSLE_DB.prepare("INSERT OR IGNORE INTO class_teachers (class_id, teacher_id) VALUES (?, ?)").bind(String(cid), id).run();
+    return json({ id, username, tempPassword: temp });
+  }
+  m = /^\/teachers\/([0-9a-f-]{36})$/.exec(p);
+  if (m) {
+    if (scope) return mainAdminOnly();
+    const t = await first("SELECT * FROM teachers WHERE id = ?", m[1]);
+    if (!t) return json({ error: "No such teacher." }, 404);
+    if (method === "DELETE") {
+      await env.PSLE_DB.prepare("DELETE FROM class_teachers WHERE teacher_id = ?").bind(t.id).run();
+      await env.PSLE_DB.prepare("DELETE FROM teachers WHERE id = ?").bind(t.id).run();
+      return json({ ok: true });
+    }
+    if (method === "POST") {
+      const b = await body(); let tempPassword;
+      if (Array.isArray(b.classIds)) {
+        await env.PSLE_DB.prepare("DELETE FROM class_teachers WHERE teacher_id = ?").bind(t.id).run();
+        for (const cid of b.classIds) if (await first("SELECT 1 AS x FROM classes WHERE id = ?", String(cid))) await env.PSLE_DB.prepare("INSERT OR IGNORE INTO class_teachers (class_id, teacher_id) VALUES (?, ?)").bind(String(cid), t.id).run();
+      }
+      if (b.active !== undefined) await env.PSLE_DB.prepare("UPDATE teachers SET active = ? WHERE id = ?").bind(b.active ? 1 : 0, t.id).run();
+      if (b.displayName !== undefined) { const n = cleanLine(b.displayName, 40); if (n) await env.PSLE_DB.prepare("UPDATE teachers SET display_name = ? WHERE id = ?").bind(n, t.id).run(); }
+      if (b.resetPassword) { tempPassword = genPassword(); await env.PSLE_DB.prepare("UPDATE teachers SET pw_hash = ?, must_change = 1 WHERE id = ?").bind(await hashPassword(tempPassword), t.id).run(); }
+      return json({ ok: true, ...(tempPassword ? { tempPassword } : {}) });
     }
   }
   if (p === "/topics" && method === "GET") {
@@ -921,6 +1184,7 @@ async function handleAdmin(request, env, url, session) {
     await env.PSLE_DB.prepare("UPDATE topics SET active = 0 WHERE id = ?").bind(m[1]).run();
     return json({ ok: true });
   }
+  if ((p === "/settings" || p === "/ai-health") && scope) return mainAdminOnly();
   if (p === "/settings" && method === "GET") {
     const ai = await getAiSettings(env);
     return json({
@@ -942,7 +1206,7 @@ async function handleAdmin(request, env, url, session) {
     }
     if (b.ai) {
       const a = b.ai;
-      if (a.geminiModel !== undefined) { const v = cleanLine(a.geminiModel, 80); if (v && !/^[A-Za-z0-9._-]+$/.test(v)) return badRequest("That Gemini model name has odd characters."); await setConfig(env, "model_gemini", v); }
+      if (a.geminiModel !== undefined) { const v = cleanLine(a.geminiModel, 80); if (v && !/^[A-Za-z0-9._-]+$/.test(v)) return badRequest("That Gemini model name has odd characters."); await setConfig(env, "model_gemini", v === DEFAULT_GEMINI_MODEL ? "" : v); }
       if (a.groqModel !== undefined) { const v = cleanLine(a.groqModel, 80); if (v && !/^[A-Za-z0-9._\/:-]+$/.test(v)) return badRequest("That Groq model name has odd characters."); await setConfig(env, "model_groq", v); }
       if (a.openRouterModel !== undefined) {
         const v = cleanLine(a.openRouterModel, 80);
@@ -959,21 +1223,28 @@ async function handleAdmin(request, env, url, session) {
   }
   if ((p === "/analytics" || p === "/analytics.csv") && method === "GET") {
     const days = clampInt(url.searchParams.get("days"), 7, 365, 90);
-    const d = await analyticsData(env, days);
+    const wantClass = cleanLine(url.searchParams.get("classId") || "", 40);
+    if (wantClass && !classOk(wantClass)) return json({ error: "That isn't one of your classes." }, 403);
+    const d = await analyticsData(env, days, wantClass ? [wantClass] : scope ? scope.classIds : null);
     if (p === "/analytics.csv") return new Response(analyticsCsv(d.analytics), { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="plain-ink-lab-analytics.csv"', "cache-control": "no-store" } });
     return json({ ...d, badges: BADGES.map((b) => ({ id: b.id, name: b.name })), areaKeys: AREA_KEYS });
   }
   m = /^\/pupil-progress\/([0-9a-f-]{36})$/.exec(p);
-  if (m && method === "GET") return json(await pupilProgress(env, m[1]));
+  if (m && method === "GET") { if (!(await pupilOk(m[1]))) return json({ error: "No such pupil." }, 404); return json(await pupilProgress(env, m[1])); }
   if (p === "/ai-health" && method === "GET") {
     const rows = await loadAiStats(env);
     return json({ stats: summariseAiStats(rows), live: liveAiHealth(), configured: buildAiCandidates(env, await getAiSettings(env)).map((x) => ({ provider: x.providerId, key: x.keyId, vision: x.capabilities.vision })) });
   }
   if (p === "/concerns" && method === "GET") {
-    const { results } = await env.PSLE_DB.prepare("SELECT c.id, c.submission_id, c.message, c.resolved, c.created_at, u.email FROM concerns c LEFT JOIN users u ON u.id = c.user_id ORDER BY c.resolved ASC, c.created_at DESC LIMIT 100").all();
-    return json({ concerns: results.map((r) => ({ id: r.id, submissionId: r.submission_id, message: r.message, resolved: !!r.resolved, createdAt: r.created_at, email: r.email })) });
+    const sx = sc("c.user_id");
+    const results = await all("SELECT c.id, c.submission_id, c.message, c.resolved, c.created_at, u.username FROM concerns c LEFT JOIN users u ON u.id = c.user_id WHERE " + sx.sql + " ORDER BY c.resolved ASC, c.created_at DESC LIMIT 100", ...sx.args);
+    return json({ concerns: results.map((r) => ({ id: r.id, submissionId: r.submission_id, message: r.message, resolved: !!r.resolved, createdAt: r.created_at, username: r.username })) });
   }
   m = /^\/concerns\/([0-9a-f-]{36})\/resolve$/.exec(p);
-  if (m && method === "POST") { await env.PSLE_DB.prepare("UPDATE concerns SET resolved = 1 WHERE id = ?").bind(m[1]).run(); return json({ ok: true }); }
+  if (m && method === "POST") {
+    const cn = await first("SELECT user_id FROM concerns WHERE id = ?", m[1]);
+    if (!cn || !(await pupilOk(cn.user_id))) return json({ error: "No such concern." }, 404);
+    await env.PSLE_DB.prepare("UPDATE concerns SET resolved = 1 WHERE id = ?").bind(m[1]).run(); return json({ ok: true });
+  }
   return json({ error: "Not found" }, 404);
 }

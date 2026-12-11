@@ -111,4 +111,11 @@ const mu = buildModelUser({ topic_title: "T", pictures: [], paragraphs: ESSAY },
 check("model-essay prompt receives the maturity finding", /Maturity & finesse/.test(mu) && /Habit to model/.test(mu));
 check("model-essay prompt omits it cleanly for older grades", !/Maturity & finesse/.test(buildModelUser({ topic_title: "T", pictures: [], paragraphs: ESSAY }, { ...gm, maturity: null })));
 
+// ---- blind picture marking + positive marking ----
+{
+  const um2 = buildGradeUser({ topic_title: "T", pictures: ["A", "B"], picture_used: 1, paragraphs: ["one"] });
+  check("the selected picture is a feedback-only note, placed after the composition", /FEEDBACK-ONLY NOTE/.test(um2) && um2.indexOf("[P1] one") < um2.indexOf("FEEDBACK-ONLY NOTE") && !/PICTURE THE STUDENT SAYS THEY USED/.test(um2));
+  check("rubric: no penalty for a different, extra or better-fitting picture; positive marking", /never penalise a student for the picture they selected/i.test(GRADE_SYSTEM) && /give the higher band/i.test(GRADE_SYSTEM) && /Never penalise the picture the student selected/.test(buildExternalPrompt({})));
+}
+
 summary("grading");

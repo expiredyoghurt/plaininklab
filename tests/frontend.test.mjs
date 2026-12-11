@@ -1,6 +1,7 @@
 // Drives the real page (src/frontend.js) in jsdom against the real Worker + SQLite, with the AI providers faked.
+import { gradeReply } from "./_fixtures.mjs";
 import { JSDOM } from "jsdom";
-import { check, summary, makeEnv, worker, sql, fastSleep, quietAi } from "./_sqlite.mjs";
+import { check, summary, makeEnv, worker, sql, ensureTestClass, fastSleep, quietAi } from "./_sqlite.mjs";
 import { makeFetch, ESSAY_TEXT } from "./_fixtures.mjs";
 import { call } from "./_sqlite.mjs";
 import { PAGE_HTML } from "../src/frontend.js";
@@ -11,6 +12,7 @@ const state = { mode: "ok" };
 globalThis.fetch = makeFetch(state);
 __resetAiHealthForTests(); __resetAiStatsForTests();
 const env = makeEnv({ GROQ_API_KEY: "g", GEMINI_API_KEY: "m", admin_user: "teacher_admin", admin_password: "adminpass1" }, {});
+ensureTestClass(env);
 
 function boot() {
   const dom = new JSDOM(PAGE_HTML, { url: "https://psle.example.sg/", runScripts: "dangerously", pretendToBeVisual: true,
@@ -28,7 +30,7 @@ const click = (sel) => { const el = typeof sel === "string" ? $(sel) : sel; el.d
 const set = (id, v) => { $("#" + id).value = v; };
 const text = () => $("#top").textContent + " " + $("#app").textContent;
 
-const booted = await wait(() => /Welcome/.test(text())); check("page boots to the sign-in view", booted && !!$("#li-email"), [booted, $("#app").innerHTML.slice(0, 300)]);
+const booted = await wait(() => /Welcome/.test(text())); check("page boots to the sign-in view", booted && !!$("#li-user"), [booted, $("#app").innerHTML.slice(0, 300)]);
 check("no inline script errors, helper exports exist", typeof w.findQuote === "function" && typeof w.layoutNotes === "function");
 
 // ---------- quote placement (the highlighter's fallback chain) ----------
@@ -52,7 +54,7 @@ check("esc() neutralises HTML", w.esc('<img src=x onerror=alert(1)>"') === "&lt;
 
 // ---------- sign up through the real form ----------
 click('[data-act="authtab"][data-v="up"]');
-set("su-name", "Mei <b>Lin</b>"); set("su-email", "mei@example.com"); set("su-pw", "password123");
+set("su-name", "Mei <b>Lin</b>"); set("su-code", "TEST23"); set("su-user", "mei"); set("su-pw", "password123");
 click('[data-act="signup"]');
 check("signup without consent shows the message", await wait(() => /agree|tick/i.test(($("#auth-err") || {}).textContent || "")));
 $("#su-consent").checked = true;
@@ -147,7 +149,7 @@ check("photo is in R2 with the 24h expiry, OCR step used Gemini", env._r2.size =
 click('[data-act="home"]');
 
 // ---------- teacher-added external marking, as the pupil sees it ----------
-const pupilId2 = sql(env).prepare("SELECT id FROM users WHERE email = 'mei@example.com'").get().id;
+const pupilId2 = sql(env).prepare("SELECT id FROM users WHERE username = 'mei'").get().id;
 const hwId = sql(env).prepare("SELECT id FROM submissions WHERE user_id = ?").get(pupilId2).id;
 const admTok = (await call(env, "/api/admin/login", { method: "POST", body: { username: "teacher_admin", password: "adminpass1" } })).data.token;
 const MARK = "## Score\n- **Total:** 28 / 36\n- A *good* story <script>window.__xss = 1</script>\nFINAL MARKS: Content 15/18 (Band 4) | Language & Organisation 13/18 (Band 4) | Total 28/36";
@@ -211,7 +213,7 @@ check("account deleted: back to sign-in, data and photo gone", await wait(() => 
 
 // ---------- admin through the UI ----------
 // a second pupil with a finished composition, for the teacher-console checks
-const s2 = (await call(env, "/api/signup", { method: "POST", body: { email: "second@example.com", password: "password123", displayName: "Second", consent: true } })).data;
+const s2 = (await call(env, "/api/signup", { method: "POST", body: { username: "second", classCode: "TEST23", password: "password123", displayName: "Second", consent: true } })).data;
 const c2 = (await call(env, "/api/submissions", { method: "POST", token: s2.token, body: { topicId: "seed-courage", pictureUsed: 1, inputType: "typed", text: ESSAY_TEXT } })).data;
 await call(env, `/api/submissions/${c2.id}/start`, { method: "POST", token: s2.token });
 for (let i = 0; i < 6; i++) { const r = (await call(env, `/api/submissions/${c2.id}/advance`, { method: "POST", token: s2.token })).data; if (r.status === "complete") break; }
@@ -223,7 +225,7 @@ check("admin console opens on the overview", await wait(() => /credits pupils st
 check("overview opens with a class-at-a-glance section: four tiles, who needs a conversation, what to teach next", await wait(() => /Class at a glance/.test(text())) && $$(".tile").length === 4 && /Who may need a conversation/.test(text()) && /What to teach next/.test(text()));
 check("class overview bar chart has a text label for screen readers", !!$('svg[role="img"][aria-label*="pieces marked each week"]') || !/Pieces marked each week/.test(text()));
 click('[data-act="atab"][data-v="settings"]');
-check("settings tab shows AI and marking-rule fields", await wait(() => !!$("#s-gem") && !!$("#s-hard")) && $("#s-gem").value === "gemini-2.5-flash");
+check("settings tab shows AI and marking-rule fields", await wait(() => !!$("#s-gem") && !!$("#s-hard")) && $("#s-gem").value === "gemini-3.8-flash");
 set("s-bonus", "3"); click('[data-act="asave"]');
 check("settings save", await wait(() => sql(env).prepare("SELECT value FROM config WHERE key='signup_bonus'").get()?.value === "3"));
 click('[data-act="atab"][data-v="topics"]');
@@ -244,12 +246,25 @@ check("each topic picture is a box: header, the picture on the left, the descrip
   check("Remove picture empties the box again", /No picture yet/.test($(".picblock .picbox").textContent) && $(".picblock").dataset.image === "");
 }
 click('[data-act="atab"][data-v="subs"]');
-check("compositions tab lists the second pupil's composition", await wait(() => /second@example\.com/.test(text())));
+check("compositions tab lists the second pupil's composition", await wait(() => /second/.test(text())));
 click($$('[data-act="asub"]')[0]);
-check("composition detail has the external-marking form with the copy button", await wait(() => !!$("#x-text")) && /External AI marking for this pupil/.test(text()) && !$('[data-act="extcopy"]').disabled);
+check("composition detail has the external-marking form with the copy button", await wait(() => !!$("#x-text")) && /Second opinion/.test(text()) && !$('[data-act="extcopy"]').disabled);
 click('[data-act="extcopy"]');
 check("copy: when the browser can't copy, a select-all box with the full prompt + composition appears", await wait(() => !!$("#x-copy")) && /School Marking Rules/.test($("#x-copy").value) && /\[P1\] Paragraph 1/.test($("#x-copy").value) && /Being Courageous/.test($("#x-copy").value));
 click('[data-act="extcopyclose"]');
+check("detail also offers 'Register an external AI's marking' with a JSON-prompt copy button", /(Register an|Replace the marking with an) external AI/.test(text()) && !!$('[data-act="extjsoncopy"]') && !!$("#xg-json"));
+click('[data-act="extjsoncopy"]');
+check("JSON prompt copy fallback has the JSON contract + the composition", await wait(() => !!$("#x-copy") && /Return ONLY one JSON object/.test($("#x-copy").value) && /\[P1\] Paragraph 1/.test($("#x-copy").value)));
+click('[data-act="extcopyclose"]');
+set("xg-json", "not json at all, but long enough to pass the first length check of fifty characters"); click('[data-act="extgrade"]');
+check("a bad paste shows an inline error", await wait(() => !$("#xg-err").classList.contains("hide") && /isn.t a valid marking/.test($("#xg-err").textContent)));
+w.confirm = () => true; set("xg-src", "ChatGPT"); set("xg-json", JSON.stringify(gradeReply()));
+click('[data-act="extgrade"]');
+check("registering shows the pupil's own result view inside the teacher console (tabs, areas, feedback)", await wait(() => /by external:ChatGPT/.test(text()) && !!$('[role="tab"][data-v="feedback"]')) && /Examiner/.test(text()) && /Your five areas/.test(text()));
+check("the teacher view has no pupil-only buttons", !$('[data-act="again"]') && !$('[data-act="delsub"]') && !$('[data-act="concern"]'));
+check("the summary line says it was marked by the external AI", /by external:ChatGPT/.test(text()));
+click('[role="tab"][data-v="feedback"]');
+check("the Feedback tab opens for the teacher, like the pupil's", await wait(() => /What worked/i.test(text()) || /Maturity/.test(text())));
 set("x-src", "Gemini"); set("x-con", "14"); set("x-lan", "13"); set("x-text", "FINAL MARKS: Content 14/18 (Band 4) | Language & Organisation 13/18 (Band 4) | Total 27/36\nNice work.");
 click('[data-act="extsave"]');
 check("saving stores the marking (shared by default) with the total worked out", await wait(() => sql(env).prepare("SELECT ext_total, ext_source, ext_shared FROM submissions WHERE id = ?").get(c2.id)?.ext_total === 27) && sql(env).prepare("SELECT ext_shared FROM submissions WHERE id = ?").get(c2.id).ext_shared === 1);
@@ -266,10 +281,10 @@ click('[data-act="atab"][data-v="ai"]');
 check("AI health tab shows who marked", await wait(() => /Who marked compositions/.test(text())) && /groq|gemini/.test(text()));
 // ---------- v1.1: teacher analytics + settings ----------
 click('[data-act="atab"][data-v="analytics"]');
-check("Analytics tab: pupils table with XP, level and recurring errors", await wait(() => /Most common errors/.test(text()) || /First → latest/.test(text())) && /second@example\.com/.test(text()) && /Export CSV/.test(text()), text().slice(0, 300));
+check("Analytics tab: pupils table with XP, level and recurring errors", await wait(() => /Most common errors/.test(text()) || /First → latest/.test(text())) && /second/.test(text()) && /Export CSV/.test(text()), text().slice(0, 300));
 check("each pupil row has a mini skill map button (an image with a text label) beside the name", $$("#app button.mini-map svg[role=img]").length >= 1 && /skill map\. Topic/.test($("#app button.mini-map svg").getAttribute("aria-label")));
-click($$('#app button.mini-map').find((b) => /second@example\.com/.test(b.dataset.email)));
-check("clicking a mini map opens that pupil's profile with the full skill map, 9 skills and badges", await wait(() => /Skill map/.test(text()) && $$(".skillmap-card svg text").length >= 12) && $$(".mtile").length === 9 && $$(".gbdg").length === 12 && /second@example\.com/.test(text()) && !!$('[data-act="apupilclose"]'));
+click($$('#app button.mini-map').find((b) => /second/.test(b.dataset.email)));
+check("clicking a mini map opens that pupil's profile with the full skill map, 9 skills and badges", await wait(() => /Skill map/.test(text()) && $$(".skillmap-card svg text").length >= 12) && $$(".mtile").length === 9 && $$(".gbdg").length === 12 && /second/.test(text()) && !!$('[data-act="apupilclose"]'));
 check("the full map labels all nine skills and the three rings", ["Topic", "Interest", "Accuracy", "Vocabulary", "Organisation", "Restraint", "Plot", "Realism", "Finesse", "Bronze", "Silver", "Gold"].every((k) => $(".skillmap-card svg").textContent.includes(k)));
 click('[data-act="apupilclose"]');
 check("Back returns to the Analytics table", await wait(() => /First → latest/.test(text())));
@@ -278,9 +293,9 @@ check("Class weak spots: error table, areas, maturity lenses, theme and pictures
 click('[data-act="ansub"][data-v="engage"]');
 check("Engagement: weekly writing, drop-off steps, badges, reward check (correlation only)", await wait(() => /Writing per week/.test(text())) && /Where pupils drop off/.test(text()) && /Correlation only/.test(text()));
 check("CSV export button is there", !!$('[data-act="acsv"]'));
-check("console has a sidebar with all nine sections, current one marked", $$(".side button").length === 9 && $(".side [aria-current=page]").textContent === "Analytics");
+check("console has a sidebar with all eleven sections, current one marked", $$(".side button").length === 11 && $(".side [aria-current=page]").textContent === "Analytics");
 check("sidebar buttons switch section like the tabs do", (click('.side [data-act="atab"][data-v="ai"]'), await wait(() => /Who marked compositions/.test(text()))));
-click('.side [data-act="atab"][data-v="analytics"]'); await wait(() => /Pupils/.test(text()));
+click('.side [data-act="atab"][data-v="analytics"]'); await wait(() => !!$('[data-act="present"]'));
 click('[data-act="present"]');
 check("presentation mode hides pupil emails and turns on larger text", d.body.classList.contains("present") && !!$(".pemail"));
 click('[data-act="present"]');
@@ -292,6 +307,46 @@ check("Settings: redraft price (default 1 credit)", await wait(() => !!$("#s-red
 $("#s-redraft").value = "0"; $("#s-redraft-on").checked = false; $("#s-mascot").checked = false; click('[data-act="asave"]');
 check("switching to the classic look is saved", await wait(() => sql(env).prepare("SELECT value FROM config WHERE key = 'mascot_enabled'").get()?.value === "0"));
 check("setting redrafts to free, and off, is saved", await wait(() => sql(env).prepare("SELECT value FROM config WHERE key = 'redraft_cost'").get()?.value === "0" && sql(env).prepare("SELECT value FROM config WHERE key = 'redraft_enabled'").get()?.value === "0"));
+
+// ===== v1.6: classes, bulk pupils + cards, teachers, class codes =====
+w.confirm = () => true; w.print = () => { w.__printed = (w.__printed || 0) + 1; };
+click('.side [data-act="atab"][data-v="classes"]');
+check("Classes tab lists the class with its code and a re-roll button", await wait(() => /Class code/.test(text()) && /TEST23/.test(text()) && !!$('[data-act="creroll"]')));
+set("c-new", "6 Honour"); click('[data-act="cnew"]');
+check("admin creates a class and is shown its code", await wait(() => /6 Honour/.test(text()) && /created/.test(text())));
+const honour = $$('[data-act="bulkopen"]')[0];
+click(honour);
+check("bulk form opens", await wait(() => !!$("#bk-lines")));
+set("bk-lines", "Aisha Rahman\nBen Lim, benlim, secretpass1\n"); click('[data-act="bulkgo"]');
+check("bulk create shows printable login cards with the school URL, username and password", await wait(() => $$(".pcard").length === 2) && /plaininklab\.englishgames\.workers\.dev/.test($(".pcard").textContent) && /benlim/.test(text()) && /secretpass1/.test(text()) && /6 Honour/.test($(".pcard").textContent));
+click('[data-act="printcards"]');
+check("Print cards switches to the cards-only print layout and opens the print dialog", await wait(() => w.__printed === 1 && d.body.classList.contains("pcards")));
+w.dispatchEvent(new w.Event("afterprint"));
+check("and switches it off afterwards", !d.body.classList.contains("pcards"));
+click('[data-act="closecards"]');
+const codeBefore = $$("p .codebox")[0].textContent; click($$('[data-act="creroll"]')[0]);
+check("re-rolling shows the new code and invalidates the old one", await wait(() => /no longer works/.test(text())) && sql(env).prepare("SELECT COUNT(*) AS n FROM classes WHERE code = ?").get(codeBefore).n === 0);
+click('.side [data-act="atab"][data-v="users"]');
+check("Pupils tab shows usernames, a class picker and a password-card button", await wait(() => /benlim/.test(text()) && !!$('select[data-act-change="umove"]') && !!$('[data-act="apw"]')));
+click($$('[data-act="apw"]').find((b) => b.dataset.user === "benlim"));
+check("a new-password card is made for one pupil", await wait(() => $$(".pcard").length === 1 && /benlim/.test($(".pcard").textContent)));
+click('.side [data-act="atab"][data-v="teachers"]');
+check("Teachers tab (main admin only) opens", await wait(() => !!$("#t-user")));
+set("t-user", "ms.tan"); set("t-name", "Ms Tan"); $$('[data-tclass="new"]')[0].checked = true; click('[data-act="tcreate"]');
+check("creating a teacher shows the temporary password once", await wait(() => /Temporary password/.test(text()) && !!$(".good-box .codebox")));
+const temp = $(".good-box .codebox").textContent;
+click('[data-act="logout"]'); await wait(() => /Welcome/.test(text()));
+{ const tb = $('[data-act="authtab"][data-v="admin"]'); if (tb) click(tb); } await wait(() => !!$("#ad-user"));
+set("ad-user", "ms.tan"); set("ad-pw", temp); click('[data-act="adminlogin"]');
+check("the teacher is made to choose their own password first", await wait(() => /Choose your own password/.test(text())) && !$(".side"));
+set("cp-cur", temp); set("cp-new", "teacherpass9"); set("cp-new2", "different99"); click('[data-act="chpwsave"]');
+check("mismatched new passwords are caught", await wait(() => /don.t match/.test($("#auth-err").textContent)));
+set("cp-new2", "teacherpass9"); click('[data-act="chpwsave"]');
+check("then the teacher console opens with only the teacher sections", await wait(() => !!$(".side")) && $$(".side button").length === 8 && !$('.side [data-v="settings"]') && !$('.side [data-v="teachers"]') && !$('.side [data-v="ai"]'));
+click('.side [data-act="atab"][data-v="classes"]');
+check("a teacher sees only their class, can re-roll but cannot create classes", await wait(() => /6 Honour/.test(text())) && !/Test Class/.test(text()) && !$("#c-new") && !!$('[data-act="creroll"]'));
+click('.side [data-act="atab"][data-v="subs"]');
+check("compositions list has an AI confidence column and a low-confidence filter", await wait(() => /AI conf\./.test(text()) && !!$("#a-low")));
 
 click('[data-act="logout"]');
 check("admin sign-out returns to the sign-in page", await wait(() => /Welcome/.test(text())));
