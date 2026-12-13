@@ -180,6 +180,7 @@ check("home shows the level card and a level chip in the top bar", await wait(()
 click('#app [data-act="progress"]');
 check("My progress page has Inky beside the heading", !!$(".withinky .inky"));
 check("My progress page: 9 skill tiles, 12 badges, how XP is earned", await wait(() => $$(".mtile").length === 9) && $$(".gbdg").length === 12 && /How you earn XP/.test(text()) && /First Draft/.test(text()));
+check("My growth is a two-line chart on labelled axes: Content (red) and Language & Organisation (purple), out of 18", $$("svg.gchart").length === 1 && /Score \(out of 18\)/.test($("svg.gchart").textContent) && /Composition \(date marked\)/.test($("svg.gchart").textContent) && /Content \(out of 18\)/.test(text()) && /Language & Organisation \(out of 18\)/.test(text()) && !!$('svg.gchart [fill="var(--red)"]') && !!$('svg.gchart [fill="var(--purple)"]') && $$("svg.gchart text").filter((t) => t.textContent === "18").length === 1);
 check("My progress has the skill map with all nine skills", $$(".skillmap-card svg").length === 1 && /My skill map/.test(text()) && ["Topic", "Finesse", "Gold"].every((k) => $(".skillmap-card svg").textContent.includes(k)));
 click('[data-act="streakhide"][data-v="1"]');
 check("a pupil can hide their streak (and show it again)", await wait(() => /Your streak is hidden/.test(text())));

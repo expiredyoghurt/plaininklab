@@ -1,4 +1,4 @@
-# Plain Ink Lab - PSLE Composition Coach v1.6.2
+# Plain Ink Lab - PSLE Composition Coach v1.6.3
 
 A B2C web-app for Primary 5-6 pupils (and their parents). Type a composition, or photograph handwritten foolscap, and get:
 
@@ -111,6 +111,9 @@ It works on any composition, including ones the app could not mark (a failed mar
 
 `docs/Plain-Ink-Lab-Guide.pdf` is the v1.6.0 guide for pupils, teachers and admins, with screenshots. It is rebuilt from
 `docs/guide/guide.src.html` and real screenshots of the app (`tools/guide/`, see its README). Upgrading from v0.2 needs no database change.
+
+## v1.6.3: My growth chart
+"My growth" (pupil progress and the teacher's pupil view) is now a proper line chart: x axis = date each composition was marked, y axis = score out of 18 with gridlines every 3. **Content is the red line (circles); Language & Organisation is the purple line (squares)**, with the score printed at each point and a legend. It shows the last 8 compositions.
 
 ## v1.6.2: Gold needs 3 compositions
 With only 1 or 2 compositions the skill map is capped at **Silver**; Gold opens once there are 3.

@@ -194,7 +194,7 @@ export function progressFor(subs, habits, prefs, nowMs) {
   }
   const last = subs[subs.length - 1] || null;
   const lastGain = last ? { submissionId: last.id, ...per.get(last.id), newBadges: BADGES.filter((b) => earned.has(b.id) && !beforeEarned.has(b.id)).map((b) => b.id) } : null;
-  const growth = subs.slice(-8).map((s) => ({ id: s.id, at: s.completed_at, total: s.total, content: s.grade ? s.grade.content : null, areas: Object.fromEntries(AREA_KEYS.map((k) => [k, s.grade && s.grade.areas[k] ? s.grade.areas[k].band : null])) }));
+  const growth = subs.slice(-8).map((s) => ({ id: s.id, at: s.completed_at, total: s.total, contentScore: s.grade && s.grade.content ? s.grade.content.score : null, languageScore: s.grade && s.grade.language ? s.grade.language.score : null, content: s.grade ? s.grade.content : null, areas: Object.fromEntries(AREA_KEYS.map((k) => [k, s.grade && s.grade.areas[k] ? s.grade.areas[k].band : null])) }));
   const trend = [];
   if (subs.length >= 2) {
     const a = subs[subs.length - 2].grade, b = subs[subs.length - 1].grade;

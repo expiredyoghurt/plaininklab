@@ -10,7 +10,7 @@ const grade = (o = {}) => ({
   picture_integration: { verdict: o.pic || "Integral" },
   areas: Object.fromEntries(AREA_KEYS.map((k) => [k, { band: (o.bands && o.bands[k]) || o.band || 3, how_to_level_up: "Do X for " + k }])),
   maturity: o.noMaturity ? null : { try_next: "Try one plain image.", lenses: Object.fromEntries(LENS_KEYS.map((k) => [k, { rating: (o.lenses && o.lenses[k]) || o.lens || "Developing", comment: "c " + k }])) },
-  log: o.log || [], content: { score: 12, band: 3 },
+  log: o.log || [], content: { score: 12, band: 3 }, language: { score: 11, band: 3 },
 });
 let n = 0;
 const sub = (week, o = {}) => ({ id: o.id || "s" + ++n, parent_id: o.parent || null, topic: o.topic || "Courage", completed_at: o.at != null ? o.at : at(week), text: o.text || "I walked to school and felt afraid of the dark lane near my house today.", total: o.total != null ? o.total : 24, grade: grade(o) });
@@ -85,6 +85,7 @@ check("habit ignores pieces finished before it was accepted", !habitMet(hb, [sub
 const subs = [sub(0, { id: "a", total: 20 }), sub(1, { id: "b", total: 24 }), sub(2, { id: "c", total: 26 })];
 const pr = progressFor(subs, [], {}, at(2, 3));
 check("progress: XP, level, streak, 9 skills, 12 badges", pr.xp.xp === 60 && pr.xp.level === 2 && pr.streak.count === 3 && pr.mastery.length === 9 && pr.badges.length === 12);
+check("growth carries the Content and Language scores for the chart", pr.growth.length === 3 && pr.growth.every((g) => Number.isInteger(g.contentScore) && Number.isInteger(g.languageScore)));
 check("badges: first draft + on the rise, not redrafter", pr.badges.find((b) => b.id === "first_draft").earned && pr.badges.find((b) => b.id === "on_the_rise").earned && !pr.badges.find((b) => b.id === "redrafter").earned);
 const dip = [sub(0, { id: "a", total: 20 }), sub(1, { id: "b", total: 18 }), sub(2, { id: "c", total: 22 })];
 const ng = progressFor(dip, [], {}, at(2, 3)).lastGain.newBadges;
