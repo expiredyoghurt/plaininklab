@@ -56,13 +56,21 @@ check("best streak over history", bestStreak(wk(0, 1, 2, 3, 6)) === 4);
 
 // mastery
 const strong = (k, w) => sub(w, { lenses: { [k]: "Strong" }, lens: "Developing" });
-check("bronze: solid once", skillLevel([sub(0, { band: 3 })], "organisation").level === 1);
-check("not yet: band 2", skillLevel([sub(0, { band: 2 })], "organisation").level === 0);
-check("silver: strong in 2 of the last 3", skillLevel([sub(0, { band: 4 }), sub(1, { band: 3 }), sub(2, { band: 4 })], "organisation").level === 2);
-check("gold: strong in the last 4, over 3+ weeks", skillLevel([0, 1, 2, 3].map((w) => sub(w, { band: 4 })), "organisation").level === 3);
-check("no gold if the 4 are crammed into 2 weeks", skillLevel([0, 0, 1, 1].map((w, i) => sub(w, { band: 4, at: at(w, i % 2) })), "organisation").level === 2);
-check("lens uses Strong", skillLevel([strong("realism", 0), strong("realism", 1)], "realism").level === 2);
-check("a composition with no maturity data is skipped for lenses", skillLevel([sub(0, { noMaturity: true })], "realism").level === 0);
+check("one composition is enough: Band 3 = Bronze", skillLevel([sub(0, { band: 3 })], "organisation").level === 1);
+check("Band 2 on its own is not yet Bronze", skillLevel([sub(0, { band: 2 })], "organisation").level === 0);
+check("one or two perfect compositions are capped at Silver", skillLevel([sub(0, { band: 5 })], "organisation").level === 2 && skillLevel([sub(0, { band: 5 }), sub(1, { band: 5 })], "organisation").level === 2 && skillLevel([sub(0, { band: 5 })], "organisation").fill < 3);
+check("Gold opens up with the third strong composition", skillLevel([5, 5, 5].map((b, w) => sub(w, { band: b })), "organisation").level === 3);
+check("two compositions: the map is their average (Band 5 + Band 3 = 4 = Silver)", skillLevel([sub(0, { band: 5 }), sub(1, { band: 3 })], "organisation").level === 2 && skillLevel([sub(0, { band: 5 }), sub(1, { band: 3 })], "organisation").avg === 4);
+check("two compositions: a weak second pulls it down (Band 4 + Band 2 = 3 = Bronze)", skillLevel([sub(0, { band: 4 }), sub(1, { band: 2 })], "organisation").level === 1);
+check("three compositions: average of all three (5, 4, 3 = 4)", skillLevel([sub(0, { band: 5 }), sub(1, { band: 4 }), sub(2, { band: 3 })], "organisation").avg === 4);
+check("a fourth: only the 3 most recently written count (1, 4, 4, 5 -> avg of 4, 4, 5)", skillLevel([sub(0, { band: 1 }), sub(1, { band: 4 }), sub(2, { band: 4 }), sub(3, { band: 5 })], "organisation").avg === 4.33 && skillLevel([sub(0, { band: 1 }), sub(1, { band: 4 }), sub(2, { band: 4 }), sub(3, { band: 5 })], "organisation").count === 3);
+check("old weak work drops out: five compositions, the last 3 decide", skillLevel([1, 1, 5, 5, 5].map((b, w) => sub(w, { band: b })), "organisation").level === 3);
+check("the position on the map moves smoothly with the average", (() => { const f = (b) => skillLevel([sub(0, { band: b })], "organisation").fill; return f(2) < f(3) && f(3) < f(4) && f(4) < f(5) && f(3) === 1 && f(4) === 2 && f(5) > 2.9 && f(5) < 3; })());
+const ls = (...r) => r.map((x, w) => sub(w, { lenses: { realism: x }, lens: "Developing" }));
+check("lenses average too: Strong, Developing = 2.5 = Silver", skillLevel(ls("Strong", "Developing"), "realism").level === 2);
+check("lenses: Developing alone is Bronze, Needs Work alone is not yet", skillLevel(ls("Developing"), "realism").level === 1 && skillLevel(ls("Needs Work"), "realism").level === 0);
+check("lenses: Strong, Strong, Developing is Gold; the last 3 only", skillLevel(ls("Needs Work", "Strong", "Strong", "Developing"), "realism").level === 3 && skillLevel(ls("Strong", "Strong"), "realism").level === 2);
+check("a composition with no maturity data is skipped for lenses", skillLevel([sub(0, { noMaturity: true })], "realism").level === 0 && skillLevel([sub(0, { noMaturity: true }), ...ls("Strong")], "realism").level === 2);
 const mm = masteryMap([sub(0, { band: 3 })]);
 check("mastery map has 9 skills with a next step", mm.length === 9 && mm.every((m) => m.target) && mm[0].nextStep.startsWith("Do X"));
 

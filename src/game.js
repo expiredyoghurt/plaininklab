@@ -90,34 +90,45 @@ export function bestStreak(weeks) {
   return best;
 }
 
-// ---- mastery map: 5 rubric areas + 4 Maturity lenses, each Bronze / Silver / Gold ----
-//   Bronze: solid once (area Band 3+, lens Developing+)
-//   Silver: strong (area Band 4+, lens Strong) in 2 of the last 3 compositions
-//   Gold:   strong in each of the last 4 compositions, spread over at least 3 weeks
+// ---- skill map: 5 rubric areas + 4 Maturity lenses, each Bronze / Silver / Gold ----
+// v1.7: the map is the AVERAGE of the pupil's most recently written compositions: all of them while they have 1 to 3,
+// then only the latest 3. So it exists after one composition, and moves smoothly as new ones come in.
+//   Gold needs at least 3 compositions: with 1 or 2, the map is capped at Silver.
+//   Areas (Band 1-5):   Bronze = average Band 3+,      Silver = 4+,        Gold = 4.5+
+//   Lenses (rating 1-3): Bronze = average Developing 2+, Silver = 2.5+,      Gold = 2.67+ (e.g. Strong, Strong, Developing)
 export const LEVEL_LABELS = ["Not yet", "Bronze", "Silver", "Gold"];
+export const MAP_WINDOW = 3;
+const AREA_STEPS = [[1, 0], [3, 1], [4, 2], [4.5, 3]]; // [average, position on the 0-3 map]
+const LENS_STEPS = [[1, 0], [2, 1], [2.5, 2], [2.66, 3]];
+function stepPos(steps, avg) {
+  if (avg <= steps[0][0]) return 0;
+  for (let i = 1; i < steps.length; i++) {
+    if (avg <= steps[i][0]) { const [a0, p0] = steps[i - 1], [a1, p1] = steps[i]; return p0 + ((avg - a0) / (a1 - a0)) * (p1 - p0); }
+  }
+  return 3;
+}
 function skillValue(g, key) {
   if (!g) return null;
-  if (AREA_KEYS.includes(key)) return g.areas && g.areas[key] ? { n: g.areas[key].band, solid: g.areas[key].band >= 3, strong: g.areas[key].band >= 4 } : null;
+  if (AREA_KEYS.includes(key)) return g.areas && g.areas[key] ? { n: g.areas[key].band } : null;
   const l = g.maturity && g.maturity.lenses && g.maturity.lenses[key];
-  return l ? { n: RATING_N[l.rating] || 0, solid: (RATING_N[l.rating] || 0) >= 2, strong: l.rating === "Strong" } : null;
+  return l && RATING_N[l.rating] ? { n: RATING_N[l.rating] } : null;
 }
 export function skillLevel(subs, key) {
-  const vals = subs.map((s) => ({ v: skillValue(s.grade, key), at: s.completed_at })).filter((x) => x.v);
-  if (!vals.length) return { level: 0, latest: null };
-  const last3 = vals.slice(-3), last4 = vals.slice(-4);
-  let level = 0;
-  if (vals.some((x) => x.v.solid)) level = 1;
-  if (last3.filter((x) => x.v.strong).length >= 2) level = 2;
-  if (last4.length === 4 && last4.every((x) => x.v.strong) && last4[3].at - last4[0].at >= 21 * DAY) level = 3;
-  return { level, latest: vals[vals.length - 1].v.n, count: vals.length };
+  const vals = subs.map((s) => skillValue(s.grade, key)).filter((x) => x && x.n > 0);
+  if (!vals.length) return { level: 0, fill: 0, avg: null, latest: null, count: 0 };
+  const win = vals.slice(-MAP_WINDOW); // subs are in the order they were written
+  const avg = win.reduce((t, x) => t + x.n, 0) / win.length;
+  let fill = stepPos(AREA_KEYS.includes(key) ? AREA_STEPS : LENS_STEPS, avg);
+  if (win.length < MAP_WINDOW) fill = Math.min(fill, 2.99); // v1.6.2: no Gold until there are 3 compositions (Silver is the cap)
+  return { level: Math.min(3, Math.floor(fill + 1e-9)), fill: Math.round(fill * 100) / 100, avg: Math.round(avg * 100) / 100, latest: vals[vals.length - 1].n, count: win.length };
 }
 export function masteryMap(subs) {
   const latest = subs.length ? subs[subs.length - 1].grade : null;
   return [...AREA_KEYS, ...LENS_KEYS].map((key) => {
     const sl = skillLevel(subs, key), isArea = AREA_KEYS.includes(key);
     const nextStep = latest ? (isArea ? (latest.areas[key] || {}).how_to_level_up : latest.maturity && latest.maturity.lenses[key] ? latest.maturity.lenses[key].comment : "") : "";
-    const target = sl.level === 0 ? (isArea ? "Reach Band 3" : "Reach Developing") : sl.level === 1 ? (isArea ? "Band 4+ in 2 of your last 3" : "Strong in 2 of your last 3") : sl.level === 2 ? "Keep it up in your next 4 compositions over 3 weeks" : "Mastered";
-    return { key, label: (isArea ? AREA_LABELS : LENS_LABELS)[key], kind: isArea ? "area" : "lens", level: sl.level, levelName: LEVEL_LABELS[sl.level], latest: sl.latest, target, nextStep: nextStep || "" };
+    const target = sl.level === 0 ? (isArea ? "Average Band 3 over your last 3" : "Average Developing over your last 3") : sl.level === 1 ? (isArea ? "Average Band 4 over your last 3" : "Average halfway between Developing and Strong over your last 3") : sl.level === 2 ? (isArea ? "Average Band 4.5 over your last 3" : "Strong in nearly all of your last 3") : "Mastered: keep your next 3 this strong";
+    return { key, label: (isArea ? AREA_LABELS : LENS_LABELS)[key], kind: isArea ? "area" : "lens", level: sl.level, fill: sl.fill, avg: sl.avg, levelName: LEVEL_LABELS[sl.level], latest: sl.latest, target, nextStep: nextStep || "" };
   });
 }
 

@@ -206,9 +206,16 @@ check("the history tags the redraft", await wait(() => !!$$("#app .chip").find((
 
 // ---------- account deletion ----------
 click('[data-act="account"]');
+check("the account page has a Change my password form", !!$("#pw-cur") && !!$("#pw-new") && /Change my password/.test(text()));
+set("pw-cur", "password123"); set("pw-new", "brandnew123"); set("pw-new2", "different12"); click('[data-act="chpw"]');
+check("mismatched new passwords are caught", await wait(() => /don.t match/.test($("#pw-err").textContent)));
+set("pw-cur", "wrongone1"); set("pw-new2", "brandnew123"); click('[data-act="chpw"]');
+check("a wrong current password is reported", await wait(() => /current password/.test($("#pw-err").textContent)));
+set("pw-cur", "password123"); click('[data-act="chpw"]');
+check("a correct change is saved and the form clears", await wait(() => $("#pw-cur").value === "" && !!sql(env).prepare("SELECT 1 FROM users WHERE username = \'mei\'").get()));
 set("del-pw", "wrong"); click('[data-act="delaccount"]');
 check("wrong password cannot delete the account", await wait(() => /password/i.test($("#del-err").textContent)) && sql(env).prepare("SELECT COUNT(*) n FROM users").get().n === 1);
-set("del-pw", "password123"); click('[data-act="delaccount"]');
+set("del-pw", "brandnew123"); click('[data-act="delaccount"]');
 check("account deleted: back to sign-in, data and photo gone", await wait(() => /Welcome/.test(text())) && sql(env).prepare("SELECT COUNT(*) n FROM users").get().n === 0 && env._r2.size === 0);
 
 // ---------- admin through the UI ----------

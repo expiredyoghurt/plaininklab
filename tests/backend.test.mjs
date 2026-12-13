@@ -754,4 +754,19 @@ const typed = async (env, tok, over) => (await call(env, "/api/submissions", { m
   check("and adds the confidence columns and the teacher tables", !!db.prepare("SELECT ai_confidence, confidence_note FROM submissions").all() && !!db.prepare("SELECT 1 FROM teachers").all() && !!db.prepare("SELECT 1 FROM class_teachers").all());
 }
 
+// ===== pupils change their own password =====
+{
+  const env = fresh();
+  const tok = (await signup(env, "pw@example.com")).data.token;
+  const ch = (b, t) => call(env, "/api/me/password", { method: "POST", token: t === undefined ? tok : t, body: b });
+  check("must be signed in", (await ch({ current: "password123", password: "newpass456" }, null)).status === 401);
+  check("wrong current password refused", (await ch({ current: "nope", password: "newpass456" })).status === 403);
+  check("short or unchanged password refused", (await ch({ current: "password123", password: "short" })).status === 400 && (await ch({ current: "password123", password: "password123" })).status === 400);
+  check("a pupil changes their own password", (await ch({ current: "password123", password: "newpass456" })).status === 200);
+  const lg = (pw) => call(env, "/api/login", { method: "POST", body: { username: "pwx", password: pw } });
+  check("the new password works and the old one does not", (await lg("newpass456")).status === 200 && (await lg("password123")).status === 403);
+  for (let i = 0; i < 10; i++) await ch({ current: "bad" + i, password: "newpass789" });
+  check("guessing the current password is rate limited", (await ch({ current: "newpass456", password: "newpass789" })).status === 429);
+}
+
 summary("backend");

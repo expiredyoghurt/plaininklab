@@ -684,6 +684,17 @@ async function handleRequest(request, env, ctx) {
       if (!u) return json({ error: "Please sign in first." }, 401);
       return json({ id: u.id, username: u.username, className: u.class_name || null, name: u.display_name, credits: await creditBalance(env, u.id), handwriting: handwritingAvailable(env), redraftCost: await getRedraftCost(env), redraftEnabled: await redraftsAllowed(env), mascot: await mascotOn(env) });
     }
+    if (pathname === "/api/me/password" && method === "POST") {
+      if (await rateBlocked(env, "mypw", session.userId, 10, 900)) return json({ error: "Too many wrong tries. Please wait a few minutes." }, 429);
+      const b = await request.json().catch(() => ({}));
+      const u = await env.PSLE_DB.prepare("SELECT * FROM users WHERE id = ?").bind(session.userId).first();
+      if (!u || !(await verifyPassword(u.pw_hash, String(b.current || "")))) { await rateLimit(env, "mypw", session.userId, 10, 900); return json({ error: "Your current password isn't right." }, 403); }
+      const pw = String(b.password || "");
+      if (pw.length < 8 || pw.length > 200) return badRequest("Your new password needs at least 8 characters.");
+      if (pw === String(b.current || "")) return badRequest("Please choose a password that is different from your current one.");
+      await env.PSLE_DB.prepare("UPDATE users SET pw_hash = ? WHERE id = ?").bind(await hashPassword(pw), u.id).run();
+      return json({ ok: true });
+    }
     if (pathname === "/api/me" && method === "DELETE") {
       const b = await request.json().catch(() => ({}));
       const u = await env.PSLE_DB.prepare("SELECT * FROM users WHERE id = ?").bind(session.userId).first();

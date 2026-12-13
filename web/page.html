@@ -526,7 +526,7 @@ var LEVEL_WORDS = ["Not yet", "Bronze", "Silver", "Gold"];
 function skillMapSvg(levels, full, who) {
   var n = SKILL_SHORT.length, W = full ? 440 : 64, H = full ? 330 : 64, c = W / 2, cy = H / 2, R = full ? 105 : 26;
   function pt(i, f) { var a = -Math.PI / 2 + i * 2 * Math.PI / n; return [c + Math.cos(a) * R * f, cy + Math.sin(a) * R * f]; }
-  var svg = '<svg class="smap" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc((who ? who + ": skill map. " : "Skill map. ") + SKILL_SHORT.map(function (k, i) { return k[1] + " " + LEVEL_WORDS[levels[i] || 0]; }).join(", ")) + '">';
+  var svg = '<svg class="smap" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc((who ? who + ": skill map. " : "Skill map. ") + SKILL_SHORT.map(function (k, i) { return k[1] + " " + LEVEL_WORDS[Math.floor(levels[i] || 0)]; }).join(", ")) + '">';
   [1, 2, 3].forEach(function (r) { svg += '<polygon points="' + SKILL_SHORT.map(function (k, i) { return pt(i, r / 3).join(","); }).join(" ") + '" fill="' + (r === 3 ? "var(--card2)" : "none") + '" stroke="var(--line3)" stroke-width="' + (full ? 1 : 0.7) + '"/>'; });
   SKILL_SHORT.forEach(function (k, i) { var q = pt(i, 1); svg += '<line x1="' + c + '" y1="' + cy + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="var(--line2)" stroke-width="' + (full ? 1 : 0.6) + '"/>'; });
   var poly = levels.map(function (l, i) { return pt(i, Math.max(0.07, (l || 0) / 3)).join(","); });
@@ -542,7 +542,7 @@ function skillMapSvg(levels, full, who) {
   return svg + '</svg>';
 }
 function skillMapCard(mastery) {
-  var lv = SKILL_SHORT.map(function (k) { var m = mastery.filter(function (x) { return x.key === k[0]; })[0]; return m ? m.level : 0; });
+  var lv = SKILL_SHORT.map(function (k) { var m = mastery.filter(function (x) { return x.key === k[0]; })[0]; return m ? (m.fill != null ? m.fill : m.level) : 0; });
   return '<div class="card skillmap-card">' + skillMapSvg(lv, true) + '<div class="smap-key"><span>Rings: Bronze, Silver, Gold (outer)</span><span style="color:var(--ink2)"><b>Dark</b> labels: marking areas</span><span style="color:var(--purple)"><b>Purple</b> labels: Maturity &amp; finesse</span></div></div>';
 }
 function vProgress() {
@@ -554,7 +554,7 @@ function vProgress() {
     '<p><b>🔥 ' + p.streak.count + ' week' + (p.streak.count === 1 ? '' : 's') + '</b> in a row · best ' + p.streak.best + (p.streak.atRisk ? '<br><span class="hint">Write or redraft something this week to keep it going.</span>' : '') + '</p><p class="hint">One composition or redraft in a week keeps it alive. One missed week is forgiven now and then.</p><button class="btn ghost sm" data-act="streakhide" data-v="1">Hide my streak</button>') + '</div>';
   h += '<div class="card"><h3>Habit challenge</h3>' + (p.habit ? '<p><b>' + esc(LENS_NAMES[p.habit.lens]) + '</b>: ' + esc(p.habit.text) + '</p><p class="hint">Show it in your next composition.</p><button class="btn ghost sm" data-act="dropHabit">Stop this habit</button>' : '<p class="hint">Open a marked composition and tap <b>Take this on</b> under “Make it better” to start a habit.</p>') + '</div>';
   h += '<h2>My skill map</h2>' + skillMapCard(p.mastery);
-  h += '<h2>My skills</h2><p class="hint">Bronze: you showed it once. Silver: strong in 2 of your last 3. Gold: strong in your last 4, over at least 3 weeks.</p><div class="mtiles">' + p.mastery.map(function (m) {
+  h += '<h2>My skills</h2><p class="hint">Your skill map is the <b>average of your last 3 compositions</b> (or of all of them while you have fewer than 3). Bronze: an average of Band 3 or better. Silver: Band 4. Gold: Band 4.5. For the Maturity skills: Developing, halfway to Strong, and nearly always Strong.</p><div class="mtiles">' + p.mastery.map(function (m) {
     return '<div class="mtile"><b>' + esc(m.label) + '</b> ' + lvChip(m.level, m.levelName) + '<p class="hint">' + (m.kind === "lens" ? "Maturity & finesse" : "Marking area") + '</p><p><b>Next:</b> ' + esc(m.target) + '</p>' + (m.nextStep ? '<p class="hint">' + esc(m.nextStep) + '</p>' : '') + '</div>';
   }).join("") + '</div>';
   h += '<h2 style="margin-top:18px">Badges</h2><div class="gbdgs">' + p.badges.map(function (b) { return '<div class="gbdg' + (b.earned ? '' : ' off') + '"><b>' + (b.earned ? '🏅 ' : '🔒 ') + esc(b.name) + '</b><span class="hint">' + esc(b.desc) + '</span></div>'; }).join("") + '</div>';
@@ -752,7 +752,7 @@ function vCredits() {
   return '<div class="card"><h1>Credits</h1><p>You have <b>' + S.me.credits + '</b> credit' + (S.me.credits === 1 ? "" : "s") + '. One credit marks one composition (reading handwriting, marks, feedback and a model essay).</p><p>You get a free credit when you sign up. If you need more, <b>please ask your teacher</b>: they can add credits to your account.</p><p><button class="btn ghost" data-act="home">← Back</button></p></div>';
 }
 function vAccount() {
-  return '<div class="card"><h1>My account</h1><p><b>' + esc(S.me.name) + '</b><br>' + esc(S.me.username) + (S.me.className ? ' · ' + esc(S.me.className) : '') + '</p><h3>Delete my account</h3><p>This permanently deletes your account, all your compositions, any photos and your credits. It cannot be undone.</p><label for="del-pw">Type your password to confirm</label><input id="del-pw" type="password" autocomplete="current-password"><div id="del-err" class="err hide"></div><p><button class="btn danger" data-act="delaccount">Delete everything</button> <button class="btn ghost" data-act="home">Cancel</button></p></div>';
+  return '<div class="card"><h1>My account</h1><p><b>' + esc(S.me.name) + '</b><br>' + esc(S.me.username) + (S.me.className ? ' · ' + esc(S.me.className) : '') + '</p><h3>Change my password</h3><label for="pw-cur">My current password</label><input id="pw-cur" type="password" autocomplete="current-password"><label for="pw-new">New password (at least 8 characters)</label><input id="pw-new" type="password" autocomplete="new-password"><label for="pw-new2">New password again</label><input id="pw-new2" type="password" autocomplete="new-password"><div id="pw-err" class="err hide" role="alert"></div><p><button class="btn" data-act="chpw">Save my new password</button></p><h3>Delete my account</h3><p>This permanently deletes your account, all your compositions, any photos and your credits. It cannot be undone.</p><label for="del-pw">Type your password to confirm</label><input id="del-pw" type="password" autocomplete="current-password"><div id="del-err" class="err hide"></div><p><button class="btn danger" data-act="delaccount">Delete everything</button> <button class="btn ghost" data-act="home">Cancel</button></p></div>';
 }
 
 function vChpw() {
@@ -1022,6 +1022,13 @@ var A = {
     var r = await api("/api/submissions/" + S.sub.id + "/confirm-transcript", { method: "POST", body: { text: aval("rv-text") } });
     if (!r.ok) { var e = document.getElementById("rv-err"); e.textContent = r.data.error || "Please try again."; e.classList.remove("hide"); return; }
     beginWork(S.sub.id, true);
+  },
+  chpw: async function () {
+    var e = document.getElementById("pw-err"), bad = function (m) { e.textContent = m; e.classList.remove("hide"); };
+    if (aval("pw-new") !== aval("pw-new2")) return bad("The two new passwords don’t match.");
+    var r = await api("/api/me/password", { method: "POST", quiet: true, body: { current: aval("pw-cur"), password: aval("pw-new") } });
+    if (!r.ok) return bad(r.data.error || "Couldn’t change your password.");
+    ["pw-cur", "pw-new", "pw-new2"].forEach(function (i) { document.getElementById(i).value = ""; }); e.classList.add("hide"); toast("Your password has been changed.");
   },
   delaccount: async function () {
     if (!confirm("Delete your account and everything in it?")) return;

@@ -1,4 +1,4 @@
-# Plain Ink Lab - PSLE Composition Coach v1.6.0
+# Plain Ink Lab - PSLE Composition Coach v1.6.2
 
 A B2C web-app for Primary 5-6 pupils (and their parents). Type a composition, or photograph handwritten foolscap, and get:
 
@@ -112,6 +112,12 @@ It works on any composition, including ones the app could not mark (a failed mar
 `docs/Plain-Ink-Lab-Guide.pdf` is the v1.6.0 guide for pupils, teachers and admins, with screenshots. It is rebuilt from
 `docs/guide/guide.src.html` and real screenshots of the app (`tools/guide/`, see its README). Upgrading from v0.2 needs no database change.
 
+## v1.6.2: Gold needs 3 compositions
+With only 1 or 2 compositions the skill map is capped at **Silver**; Gold opens once there are 3.
+
+## v1.6.1: the skill map is an average
+The skill map (and the Bronze/Silver/Gold levels, and the badges that use them) now appears after **one** composition and is the **average of the 3 most recently written** compositions (all of them while there are fewer than 3). Areas: Bronze = average Band 3, Silver = 4, Gold = 4.5. Maturity lenses: Bronze = Developing, Silver = halfway to Strong (2.5), Gold = about 2.66 (Strong, Strong, Developing). The radar polygon plots the exact average, not just the level.
+
 ## v1.6.0: classes, class codes, teacher accounts, bulk pupils, AI confidence
 - **Sign-up needs a class code.** No valid code, no account. Each class has a 6-character code (no look-alike letters, e.g. `K7M2QX`); the pupil joins that class. Wrong guesses are rate-limited (15 per 15 minutes per connection); good sign-ups are not.
 - **Sign in with a username + password** (no email). Usernames are 3 to 20 characters: letters, numbers, `.` `-` `_`.
@@ -119,6 +125,7 @@ It works on any composition, including ones the app could not mark (a failed mar
 - **The main admin (the Worker secrets) creates classes and teacher accounts.** Teachers get a generated temporary password and must choose their own at first sign-in. A teacher sees only the classes assigned to them: pupils, compositions, concerns, analytics, progress and password resets are all scoped. Settings, AI health and Teachers stay main-admin only. Admin > Teachers also switches teachers off, resets their password and changes their classes.
 - **Bulk-create pupils** (Classes > Add pupils in bulk): paste one name per line (or `Name, username, password`). Usernames and 8-character passwords are generated, and **login cards** are printed with `https://plaininklab.englishgames.workers.dev/`, the pupil's username and password. Passwords are only shown at that moment; the Pupils tab can make a new password card any time. Teachers can also move a pupil to another class and delete a pupil.
 - **AI score confidence %** (teachers only; never in anything a pupil receives): the marker states its own confidence and reasons; markings **below 80%** are flagged (Compositions list, filter, Overview count, and in the composition detail). If the guard-rails had to correct the AI's bands, its confidence is capped at 70% automatically. External AI markings carry it too. Self-reported confidence is a hint to look twice, not a measured error rate.
+- **Pupils change their own password** on the account page (My account > Change my password; needs the current password; wrong guesses are rate-limited).
 - **Upgrading:** new installs run `schema.sql`. v1.1 to v1.5 databases run `migrations/v1_6.sql` once; existing pupils get a generated username and no class, so reset their password (Pupils tab) or delete test accounts. **A new install has no classes: sign in as the main admin and create one before pupils can sign up.**
 
 ## v1.5.0: external AI marking counts, teacher sees the pupil's view, fairer picture marking
